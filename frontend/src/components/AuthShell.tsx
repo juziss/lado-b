@@ -1,17 +1,58 @@
-import type { ReactNode } from 'react'
+import { useReducedMotion } from 'framer-motion'
+import type { InputHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router'
+import { MOCK_ALBUMS } from '../mocks/albums'
+import { Tonearm } from './vinyl/Tonearm'
+import { Vinyl } from './vinyl/Vinyl'
 
-/** Moldura das telas de login e cadastro. */
-export function AuthShell({ title, children }: { title: string; children: ReactNode }) {
+/** Moldura de login e cadastro: vitrola à esquerda, formulário numa "janela" à direita. */
+export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+  const reduceMotion = useReducedMotion()
+
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="card w-full max-w-sm p-6">
-        <Link to="/" className="font-display text-xl font-bold">
-          Lado <span className="text-accent">B</span>
-        </Link>
-        <h1 className="mt-4 mb-6 text-2xl font-semibold">{title}</h1>
-        {children}
+    <div className="grid min-h-screen lg:grid-cols-[1fr_minmax(420px,520px)]">
+      <aside aria-hidden className="paper-dark relative hidden items-center justify-center overflow-hidden lg:flex">
+        <div className="relative">
+          <Vinyl size={420} material="liquid" color="#C44C18" color2="#FFBF52" cover={MOCK_ALBUMS[1]!.cover} spinning={!reduceMotion} />
+          <Tonearm down size={300} className="absolute -top-10 -right-24" />
+        </div>
+        <p className="t-script absolute bottom-10 left-10 text-[56px] text-creme-50">
+          Lado <span className="text-mostarda-300">B</span>
+        </p>
+      </aside>
+
+      <div className="flex items-center justify-center px-4 py-12">
+        <div className="window w-full max-w-md p-8">
+          <Link to="/" className="t-script text-[40px] text-cafe-800 lg:hidden">
+            Lado <span className="text-laranja-700">B</span>
+          </Link>
+          <h1 className="t-display mt-2 text-display-lg">{title}</h1>
+          <p className="mt-2 mb-8 text-ink-soft">{subtitle}</p>
+          {children}
+        </div>
       </div>
+    </div>
+  )
+}
+
+/** Campo de formulário com rótulo (classes .field do handoff). */
+export function Field({
+  id,
+  label,
+  hint,
+  ...input
+}: { id: string; label: string; hint?: string } & InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div className="field">
+      <label className="field-label" htmlFor={id}>
+        {label}
+      </label>
+      <input id={id} className="input" aria-describedby={hint ? `${id}-hint` : undefined} {...input} />
+      {hint && (
+        <p id={`${id}-hint`} className="field-hint">
+          {hint}
+        </p>
+      )}
     </div>
   )
 }

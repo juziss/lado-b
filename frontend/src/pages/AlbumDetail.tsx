@@ -1,18 +1,29 @@
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
-import { OpinionItem } from '../components/OpinionItem'
 import { PreviewButton } from '../components/PreviewButton'
-import { Cover, Empty, ErrorMessage, formatDuration, Loading, Rating } from '../components/ui'
+import { OpinionCard } from '../components/social/OpinionCard'
+import { Cover, Empty, ErrorMessage, ErrorState, formatDuration, Loading, Rating, SuccessMessage } from '../components/ui'
+import { Tonearm } from '../components/vinyl/Tonearm'
+import { Vinyl } from '../components/vinyl/Vinyl'
 import { errorMessage } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { useDominantColor } from '../lib/color'
+import { usePlayer, type PlayerTrack } from '../lib/player'
+import type { DeezerAlbum, Track } from '../lib/types'
 import { useApi } from '../lib/useApi'
 import { estanteApi } from '../services/estante'
 import { socialApi } from '../services/social'
 
-/** Detalhe de um álbum do Deezer: faixas com prévia, minha nota, opiniões e recomendação. */
+const toPlayerTrack = (t: Track, a: DeezerAlbum): PlayerTrack | null =>
+  t.preview
+    ? { id: t.id, title: t.title, artist: t.artist ?? a.artist, preview: t.preview, albumId: a.id, albumTitle: a.title, cover: a.cover_big }
+    : null
+
+/** Detalhe de um álbum do Deezer: vinil, faixas com prévia, nota, favorito, opiniões e recomendação. */
 export default function AlbumDetail() {
   const id = Number(useParams().id)
   const { user } = useAuth()
+  const player = usePlayer()
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [text, setText] = useState('')
@@ -20,6 +31,7 @@ export default function AlbumDetail() {
   const album = useApi(() => estanteApi.album(id), [id])
   const myDisc = useApi(() => estanteApi.discs({ deezer_album_id: id }).then((r) => r.data[0] ?? null), [id])
   const opinions = useApi(() => estanteApi.opinions({ deezer_album_id: id }), [id])
+  const color = useDominantColor(album.data?.cover_big)
 
   async function run(action: () => Promise<unknown>, success: string) {
     setError(null)
@@ -34,10 +46,13 @@ export default function AlbumDetail() {
 
   const addToShelf = () =>
     run(async () => myDisc.setData(await estanteApi.addDisc({ deezer_album_id: id })), 'Adicionado à estante.')
-
   const rate = (rating: number | null) =>
     run(async () => myDisc.setData(await estanteApi.updateDisc(myDisc.data!.id, { rating })), 'Nota salva.')
-
+  const toggleFavorite = () =>
+    run(
+      async () => myDisc.setData(await estanteApi.updateDisc(myDisc.data!.id, { favorite: !myDisc.data!.favorite })),
+      myDisc.data!.favorite ? 'Removido dos favoritos.' : 'Favoritado.',
+    )
   const recommend = () =>
     run(() => socialApi.recommend({ deezer_album_id: id }), 'Definido como sua recomendação da semana.')
 
@@ -51,64 +66,97 @@ export default function AlbumDetail() {
   }
 
   if (album.loading) return <Loading />
-  if (album.error || !album.data) return <ErrorMessage message={album.error ?? 'Álbum não encontrado.'} />
+  if (album.error || !album.data) return <ErrorState message={album.error ?? 'Álbum não encontrado.'} onRetry={album.reload} />
 
   const a = album.data
   const disc = myDisc.data
+  const playingHere = player.playing && player.track?.albumId === a.id
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
-      <section className="flex flex-col gap-4">
-        <Cover src={a.cover_big} alt={`Capa de ${a.title}`} />
-        <div>
-          <h1 className="font-display text-2xl font-bold">{a.title}</h1>
-          <p className="text-muted">{a.artist}</p>
-          <p className="mt-1 text-sm text-muted">
-            {[a.genres.join(', '), a.release_date?.slice(0, 4), a.label].filter(Boolean).join(' · ')}
-          </p>
+    <>
+      {/* faixa colorida com a cor dominante da capa (texto creme com contraste 4,5:1) */}
+      <section
+        className="-mx-4 mb-10 grid items-center gap-10 border-y-2 border-cafe-900 px-6 py-10 text-creme-50 md:mx-0 md:rounded-lg md:border-2 md:px-10 lg:grid-cols-[minmax(0,420px)_1fr]"
+        style={{ backgroundColor: color }}
+      >
+        <div className="relative mx-auto w-full max-w-[420px] pr-[22%]">
+          <div className="absolute inset-y-[5%] right-0 w-[78%]">
+            <Vinyl size={400} cover={a.cover_big} spinning={playingHere} interactiveSheen className="w-full!" />
+          </div>
+          <Cover src={a.cover_big} alt={`Capa de ${a.title}`} className="relative" />
+          <Tonearm down={playingHere} size={190} className="absolute -top-6 -right-6" />
         </div>
 
-        {disc ? (
-          <div className="card flex items-center justify-between">
-            <span className="text-sm text-muted">Sua nota</span>
-            <Rating value={disc.rating} onChange={rate} />
-          </div>
-        ) : (
-          <button className="btn btn-primary" onClick={addToShelf} disabled={myDisc.loading}>
-            + Adicionar à estante
-          </button>
-        )}
-        <button className="btn btn-ghost" onClick={recommend}>
-          Recomendar nesta semana
-        </button>
+        <div className="min-w-0">
+          <p className="t-label text-creme-200">
+            {[a.genres.join(' · '), a.release_date?.slice(0, 4), a.label].filter(Boolean).join(' · ')}
+          </p>
+          <h1 className="t-display mt-3 text-display-lg text-creme-50 md:text-display-xl">{a.title}</h1>
+          <p className="t-display-i mt-2 text-h2 text-creme-100">{a.artist}</p>
 
-        {message && <p className="text-sm text-success">{message}</p>}
-        <ErrorMessage message={error} />
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            {disc ? (
+              <>
+                <div className="rounded-pill bg-creme-50 px-3 text-cafe-700">
+                  <Rating value={disc.rating} onChange={rate} />
+                </div>
+                <button
+                  type="button"
+                  aria-pressed={disc.favorite}
+                  onClick={toggleFavorite}
+                  className={`btn border-creme-50 ${disc.favorite ? 'bg-creme-50 text-vinho-700' : 'text-creme-50 hover:bg-creme-50/10'}`}
+                >
+                  {disc.favorite ? '♥ Favorito' : '♡ Favoritar'}
+                </button>
+              </>
+            ) : (
+              <button className="btn btn-accent border-creme-50" onClick={addToShelf} disabled={myDisc.loading}>
+                + Adicionar à estante
+              </button>
+            )}
+            <button className="btn border-creme-50 text-creme-50 hover:bg-creme-50/10" onClick={recommend}>
+              Recomendar nesta semana
+            </button>
+          </div>
+
+          <div className="mt-4 [&_[role=status]]:text-creme-50 [&_[role=alert]]:bg-creme-50">
+            <SuccessMessage message={message} />
+            <ErrorMessage message={error} />
+          </div>
+        </div>
       </section>
 
-      <section className="flex flex-col gap-8">
-        <div>
-          <h2 className="mb-3 text-lg font-semibold">Faixas</h2>
-          <ol className="card divide-y divide-border p-0">
-            {a.tracks.map((t, i) => (
-              <li key={t.id} className="flex items-center gap-3 px-4 py-2 text-sm">
-                <span className="w-6 text-right text-muted">{t.track_position ?? i + 1}</span>
-                <span className="flex-1 truncate">{t.title}</span>
-                <span className="text-muted">{formatDuration(t.duration)}</span>
-                <PreviewButton url={t.preview} />
-              </li>
-            ))}
+      <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr]">
+        <section aria-labelledby="faixas">
+          <h2 id="faixas" className="t-display mb-4 text-h2">
+            Faixas
+          </h2>
+          <ol className="card divide-y-2 divide-dotted divide-line-strong p-0">
+            {a.tracks.map((t, i) => {
+              const pt = toPlayerTrack(t, a)
+              const playing = pt ? player.isPlaying(pt.id) : false
+              return (
+                <li key={t.id} className={`flex items-center gap-3 px-4 py-2 ${playing ? 'bg-mostarda-300/40' : ''}`}>
+                  <span className="t-label w-6 text-right text-cafe-500">{t.track_position ?? i + 1}</span>
+                  <span className={`flex-1 truncate ${playing ? 'font-semibold text-ink-strong' : ''}`}>{t.title}</span>
+                  <span className="t-label text-cafe-500">{formatDuration(t.duration)}</span>
+                  <PreviewButton track={pt} />
+                </li>
+              )
+            })}
           </ol>
-        </div>
+        </section>
 
-        <div>
-          <h2 className="mb-3 text-lg font-semibold">Opiniões</h2>
+        <section aria-labelledby="opinioes">
+          <h2 id="opinioes" className="t-display mb-4 text-h2">
+            Opiniões
+          </h2>
 
           {disc ? (
-            <form onSubmit={sendOpinion} className="mb-4 flex flex-col gap-2">
+            <form onSubmit={sendOpinion} className="mb-6 flex flex-col gap-3">
               <textarea
                 aria-label="Nova opinião"
-                className="input min-h-24"
+                className="input h-auto min-h-28 py-3"
                 placeholder="O que você achou desse disco?"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
@@ -119,31 +167,29 @@ export default function AlbumDetail() {
               <button className="btn btn-primary self-end">Publicar</button>
             </form>
           ) : (
-            <p className="mb-4 text-sm text-muted">Adicione o disco à estante para escrever uma opinião.</p>
+            <p className="field-hint mb-6">Adicione o disco à estante para escrever uma opinião.</p>
           )}
 
           {opinions.loading && <Loading />}
-          {opinions.data?.data.length === 0 && <Empty>Ninguém opinou sobre esse disco ainda.</Empty>}
-          <ul className="flex flex-col gap-3">
+          {opinions.error && <ErrorState message={opinions.error} onRetry={opinions.reload} />}
+          {opinions.data?.data.length === 0 && <Empty cover={a.cover_big ?? undefined}>Ninguém opinou sobre esse disco ainda.</Empty>}
+          <ul className="flex flex-col gap-4">
             {opinions.data?.data.map((o) => (
-              <OpinionItem
+              <OpinionCard
                 key={o.id}
                 opinion={o}
                 meId={user?.id}
                 onChanged={(updated) =>
-                  opinions.setData({
-                    ...opinions.data!,
-                    data: opinions.data!.data.map((x) => (x.id === updated.id ? updated : x)),
-                  })
+                  opinions.setData({ ...opinions.data!, data: opinions.data!.data.map((x) => (x.id === updated.id ? updated : x)) })
                 }
-                onDeleted={(id) =>
-                  opinions.setData({ ...opinions.data!, data: opinions.data!.data.filter((x) => x.id !== id) })
+                onDeleted={(oid) =>
+                  opinions.setData({ ...opinions.data!, data: opinions.data!.data.filter((x) => x.id !== oid) })
                 }
               />
             ))}
           </ul>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
+    </>
   )
 }

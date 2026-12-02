@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { AuthShell } from '../components/AuthShell'
+import { AuthShell, Field } from '../components/AuthShell'
 import { ErrorMessage } from '../components/ui'
 import { errorMessage } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -28,30 +28,38 @@ export default function Register() {
   }
 
   return (
-    <AuthShell title="Criar conta">
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <div>
-          <label className="label" htmlFor="name">Nome</label>
-          <input id="name" required minLength={2} className="input" value={form.name} onChange={set('name')} />
-        </div>
-        <div>
-          <label className="label" htmlFor="email">E-mail</label>
-          <input id="email" type="email" required className="input" value={form.email} onChange={set('email')} />
-        </div>
-        <div>
-          <label className="label" htmlFor="password">Senha (mínimo 8)</label>
-          <input id="password" type="password" required minLength={8} className="input" value={form.password} onChange={set('password')} />
-        </div>
-        <div>
-          <label className="label" htmlFor="password_confirmation">Confirme a senha</label>
-          <input id="password_confirmation" type="password" required className="input" value={form.password_confirmation} onChange={set('password_confirmation')} />
-        </div>
+    <AuthShell title="Criar conta" subtitle="Sua estante começa com um disco.">
+      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        <Field id="name" label="Nome" required minLength={2} autoComplete="name" value={form.name} onChange={set('name')} />
+        <Field id="email" label="E-mail" type="email" required autoComplete="email" value={form.email} onChange={set('email')} />
+        <Field
+          id="password"
+          label="Senha (mínimo 8)"
+          type="password"
+          required
+          minLength={8}
+          autoComplete="new-password"
+          value={form.password}
+          onChange={set('password')}
+        />
+        <Field
+          id="password_confirmation"
+          label="Confirme a senha"
+          type="password"
+          required
+          autoComplete="new-password"
+          value={form.password_confirmation}
+          onChange={set('password_confirmation')}
+        />
         <ErrorMessage message={error} />
-        <button className="btn btn-primary" disabled={sending}>
+        <button className="btn btn-accent" disabled={sending}>
           {sending ? 'Criando…' : 'Criar conta'}
         </button>
-        <p className="text-center text-sm text-muted">
-          Já tem conta? <Link to="/login" className="text-accent hover:underline">Entrar</Link>
+        <p className="text-center text-body-sm text-ink-soft">
+          Já tem conta?{' '}
+          <Link to="/login" className="font-semibold text-accent underline underline-offset-4">
+            Entrar
+          </Link>
         </p>
       </form>
     </AuthShell>

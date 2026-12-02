@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { AuthShell } from '../components/AuthShell'
+import { AuthShell, Field } from '../components/AuthShell'
 import { ErrorMessage } from '../components/ui'
 import { errorMessage } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -26,24 +26,21 @@ export default function Login() {
   }
 
   return (
-    <AuthShell title="Entrar">
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <div>
-          <label className="label" htmlFor="email">E-mail</label>
-          <input id="email" type="email" required className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
-        </div>
-        <div>
-          <label className="label" htmlFor="password">Senha</label>
-          <input id="password" type="password" required className="input" value={password} onChange={(e) => setPassword(e.target.value)} />
-        </div>
+    <AuthShell title="Entrar" subtitle="Bem-vindo de volta. A agulha está esperando.">
+      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        <Field id="email" label="E-mail" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field id="password" label="Senha" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <ErrorMessage message={error} />
-        <button className="btn btn-primary" disabled={sending}>
+        <button className="btn btn-accent" disabled={sending}>
           {sending ? 'Entrando…' : 'Entrar'}
         </button>
-        <p className="text-center text-sm text-muted">
-          Não tem conta? <Link to="/cadastro" className="text-accent hover:underline">Cadastre-se</Link>
+        <p className="text-center text-body-sm text-ink-soft">
+          Não tem conta?{' '}
+          <Link to="/cadastro" className="font-semibold text-accent underline underline-offset-4">
+            Cadastre-se
+          </Link>
         </p>
-        <p className="text-center text-xs text-muted">Demo: ana@ladob.test / password</p>
+        <p className="t-label text-center text-cafe-500">Demo: ana@ladob.test / password</p>
       </form>
     </AuthShell>
   )
