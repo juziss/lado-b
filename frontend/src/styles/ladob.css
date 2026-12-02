@@ -1,0 +1,181 @@
+/* ==========================================================
+   LADO B · design tokens + componentes base
+   Origem: design/handoff/styles/ladob.css (Claude Design).
+   Adaptado: a fonte Laelia NÃO é usada (a licença proíbe redistribuir
+   os arquivos); a fonte "script" é a Fraunces itálica. Fraunces, Libre
+   Franklin e Courier Prime vêm do Google Fonts (index.html).
+   Importado em index.css dentro de @layer components, para que as
+   utilidades do Tailwind possam sobrescrever estas classes.
+   ========================================================== */
+
+:root{
+  /* paleta base */
+  --creme-50:#FFF7EC; --creme-100:#FFEAD6; --creme-200:#F4DCC0; --creme-300:#E7C8A2;
+  --cafe-900:#2B140A; --cafe-800:#3E1E0F; --cafe-700:#562915; --cafe-500:#7A4A30; --cafe-300:#B08B6E;
+  --laranja-700:#C44C18; --laranja-500:#EE6F34;
+  --mostarda-500:#F0A224; --mostarda-300:#FFBF52;
+  --vinho-800:#5E1621; --vinho-700:#7A1F2B; --vinho-500:#D13955; --rosa-300:#FCA6AF;
+  --oliva-800:#3A3D1E; --oliva-700:#4C5028; --oliva-500:#6E7340; --oliva-300:#A9AD6E;
+  /* semântica */
+  --bg:var(--creme-100); --surface:var(--creme-50); --surface-2:var(--creme-200);
+  --ink:var(--cafe-700); --ink-strong:var(--cafe-900); --ink-soft:#6E4329;
+  --accent:var(--laranja-700); --line:rgba(86,41,21,.22); --line-strong:rgba(86,41,21,.55);
+  --success:var(--oliva-500); --danger:var(--vinho-700); --focus:var(--mostarda-500);
+  /* tipografia */
+  --font-display:'Fraunces', 'Georgia', serif;
+  --font-script:'Fraunces', 'Georgia', serif;
+  --font-body:'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:'Courier Prime', 'Courier New', monospace;
+  /* raios e sombras */
+  --r-xs:2px; --r-sm:4px; --r-md:10px; --r-lg:18px; --r-pill:999px;
+  --shadow-print:4px 4px 0 var(--cafe-700);
+  --shadow-print-sm:2px 2px 0 var(--cafe-700);
+  --shadow-sleeve:0 1px 0 rgba(255,255,255,.5) inset, 0 14px 22px -14px rgba(43,20,10,.55), 0 2px 4px rgba(43,20,10,.12);
+  --shadow-disc:0 22px 34px -18px rgba(43,20,10,.6), 0 3px 6px rgba(43,20,10,.18);
+  --ease-needle:cubic-bezier(.3,.7,.2,1);
+}
+
+/* papel envelhecido */
+.paper{background-color:var(--bg);background-image:url('/textures/paper-grain.png'),url('/textures/paper-age.png');background-size:512px 512px,768px 768px;background-repeat:repeat}
+.paper-light{background-color:var(--surface);background-image:url('/textures/paper-grain.png');background-size:512px 512px}
+.paper-dark{background-color:var(--cafe-800);background-image:url('/textures/paper-grain.png');background-size:512px 512px;background-blend-mode:screen}
+
+/* tipografia */
+.t-display{font-family:var(--font-display);font-variation-settings:'SOFT' 100,'WONK' 1,'opsz' 144;font-weight:600;letter-spacing:-.02em;line-height:.95}
+.t-display-i{font-family:var(--font-display);font-style:italic;font-variation-settings:'SOFT' 100,'WONK' 1,'opsz' 144;font-weight:500;letter-spacing:-.01em;line-height:1}
+.t-script{font-family:var(--font-script);font-style:italic;font-variation-settings:'SOFT' 100,'WONK' 1,'opsz' 72;font-weight:500;line-height:1}
+.t-mono{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700}
+.t-body{font-family:var(--font-body);font-size:16px;line-height:1.55}
+
+/* botões */
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:var(--r-pill);border:2px solid var(--cafe-700);font-family:var(--font-body);font-weight:700;font-size:15px;letter-spacing:.01em;cursor:pointer;text-decoration:none;transition:transform .15s var(--ease-needle),box-shadow .15s var(--ease-needle),background-color .15s}
+.btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.btn-primary{background:var(--cafe-700);color:var(--creme-50);box-shadow:var(--shadow-print-sm) }
+.btn-primary:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--laranja-700)}
+.btn-primary:active{transform:translate(1px,1px);box-shadow:0 0 0 var(--cafe-700)}
+.btn-accent{background:var(--laranja-700);color:var(--creme-50);box-shadow:var(--shadow-print-sm)}
+.btn-accent:hover{transform:translate(-2px,-2px);box-shadow:var(--shadow-print)}
+.btn-ghost{background:transparent;color:var(--cafe-700)}
+.btn-ghost:hover{background:rgba(86,41,21,.07)}
+.btn-sm{min-height:36px;padding:0 16px;font-size:13px}
+.btn-icon{width:48px;padding:0}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* inputs */
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.input{appearance:none;height:52px;padding:0 18px;border:2px solid var(--cafe-700);border-radius:var(--r-sm);background:var(--creme-50);color:var(--ink-strong);font-family:var(--font-body);font-size:16px;box-shadow:inset 2px 2px 0 rgba(86,41,21,.08)}
+.input::placeholder{color:#8F6A52}
+.input:focus{outline:3px solid var(--focus);outline-offset:2px}
+.input.is-error{border-color:var(--vinho-700);background:#FFF0EE}
+.field-hint{font-family:var(--font-body);font-size:13px;color:var(--ink-soft)}
+.field-error{font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--vinho-700)}
+
+/* cartões, carimbos, etiquetas */
+.card{background:var(--surface);border:2px solid var(--cafe-700);border-radius:var(--r-md);box-shadow:var(--shadow-print)}
+.window{background:var(--creme-50);border:2.5px solid var(--cafe-800);border-radius:12px;box-shadow:6px 6px 0 var(--cafe-800)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:var(--r-pill);border:1.5px solid var(--cafe-700);font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--cafe-700);background:transparent;cursor:pointer}
+.chip.is-on{background:var(--cafe-700);color:var(--creme-50)}
+.sticker{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-family:var(--font-mono);font-weight:700;text-transform:uppercase;letter-spacing:.08em;text-align:center}
+.price-tag{display:inline-block;padding:4px 10px 4px 14px;background:var(--mostarda-300);color:var(--cafe-800);font-family:var(--font-mono);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;clip-path:polygon(8px 0,100% 0,100% 100%,8px 100%,0 50%)}
+.rule{height:0;border-top:2px solid var(--cafe-700);border-bottom:1px solid var(--cafe-700);padding-top:2px}
+.dotted{border-top:2px dotted var(--line-strong)}
+
+/* capa de disco (sleeve) */
+.sleeve{position:relative;aspect-ratio:1;border-radius:3px;overflow:hidden;box-shadow:var(--shadow-sleeve);background:var(--creme-200)}
+.sleeve img{width:100%;height:100%;object-fit:cover;display:block}
+.sleeve::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.18) 0,transparent 38%,transparent 70%,rgba(43,20,10,.12) 100%);pointer-events:none}
+
+/* ==========================================================
+   VINIL · <Vinyl material format size spinning />
+   ========================================================== */
+@property --sheen{syntax:'<angle>';inherits:true;initial-value:28deg}
+.vinyl{position:relative;aspect-ratio:1;border-radius:50%;--hole:2.4%;--label:33%;--hl:7.3%;--rpm:1.8s}
+.vinyl.f-10{--label:40%;--hole:2.8%;--hl:7%}
+.vinyl.f-7{--label:50%;--hole:21%;--hl:42%;--rpm:1.33s}
+.vinyl__shadow{position:absolute;inset:0;border-radius:50%;box-shadow:var(--shadow-disc)}
+.vinyl.is-clear .vinyl__shadow{box-shadow:0 22px 34px -20px color-mix(in srgb,var(--c1) 70%,transparent)}
+.vinyl__disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;animation:vinyl-spin var(--rpm) linear infinite;animation-play-state:paused;-webkit-mask:radial-gradient(circle closest-side,transparent 0 var(--hole),#000 calc(var(--hole) + .6px));mask:radial-gradient(circle closest-side,transparent 0 var(--hole),#000 calc(var(--hole) + .6px))}
+.vinyl__label{animation:vinyl-spin var(--rpm) linear infinite;animation-play-state:paused}
+.vinyl.is-spinning .vinyl__disc,.vinyl.is-spinning .vinyl__label{animation-play-state:running}
+.vinyl__disc>img.tex{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* materiais */
+.vinyl.m-black .vinyl__disc{background:radial-gradient(circle closest-side,#0f0c0b 0 calc(var(--label) + 1%),transparent calc(var(--label) + 1.2%)),repeating-radial-gradient(circle closest-side,#141110 0 1.1px,#1f1916 1.4px 2.3px),#141110}
+.vinyl.m-translucent .vinyl__disc{background:radial-gradient(circle closest-side,color-mix(in srgb,var(--c1) 72%,transparent) 0 55%,color-mix(in srgb,var(--c1) 86%,transparent) 96%,color-mix(in srgb,var(--c1) 95%,#000) 100%)}
+.vinyl.m-half .vinyl__disc{background:linear-gradient(var(--split,90deg),var(--c1) 0 50%,var(--c2) 50% 100%)}
+.vinyl.m-half.is-clear .vinyl__disc{background:linear-gradient(var(--split,90deg),color-mix(in srgb,var(--c1) 80%,transparent) 0 50%,color-mix(in srgb,var(--c2) 80%,transparent) 50% 100%)}
+.vinyl.m-liquid .vinyl__disc{background:radial-gradient(circle closest-side,rgba(255,250,240,.28) 0 100%)}
+.vinyl.m-picture .vinyl__disc,.vinyl.m-marble .vinyl__disc,.vinyl.m-splatter .vinyl__disc{background:#222}
+/* sulcos (giram com o disco) */
+.vinyl__grooves{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:
+   radial-gradient(circle closest-side,transparent 0 calc(var(--label) + 1.5%),rgba(0,0,0,.0) calc(var(--label) + 1.6%)),
+   radial-gradient(circle closest-side,transparent 0 54%,rgba(0,0,0,.28) 54.4%,transparent 55%,transparent 67%,rgba(0,0,0,.28) 67.4%,transparent 68%,transparent 80%,rgba(0,0,0,.25) 80.4%,transparent 81%),
+   repeating-radial-gradient(circle closest-side,rgba(255,255,255,.05) 0 .8px,rgba(0,0,0,.08) 1.1px 2.1px);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 0 calc(var(--label) + 2%),#000 calc(var(--label) + 2.4%) 96.5%,transparent 97%);mask:radial-gradient(circle closest-side,transparent 0 calc(var(--label) + 2%),#000 calc(var(--label) + 2.4%) 96.5%,transparent 97%)}
+.vinyl:not(.m-black) .vinyl__grooves{opacity:.75}
+.vinyl.m-picture .vinyl__grooves{opacity:.35}
+/* assimetria sutil para a rotação "ler" no preto */
+.vinyl__wobble{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,.05),transparent 20%,rgba(255,255,255,.03) 45%,transparent 60%,rgba(255,255,255,.05) 85%,transparent);pointer-events:none}
+/* líquido + glitter (não gira: o líquido escorre sozinho) */
+.vinyl__liquid{position:absolute;inset:9%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--c1) 70%,#fff) 0,var(--c1) 55%,color-mix(in srgb,var(--c1) 70%,#000) 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),inset 0 0 18px rgba(0,0,0,.25);animation:liquid-slosh 7s ease-in-out infinite}
+.vinyl__liquid .glitter{position:absolute;width:var(--g,4px);height:var(--g,4px);border-radius:1px;background:var(--c2);box-shadow:0 0 4px var(--c2);animation:glitter-drift var(--d,6s) ease-in-out infinite;animation-delay:var(--dl,0s);transform:rotate(45deg)}
+.vinyl__liquid{z-index:0}.vinyl__label{z-index:1}.vinyl__sheen,.vinyl__rim{z-index:2}
+.vinyl__liquid .bubble{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);animation:glitter-drift 9s ease-in-out infinite}
+/* selo central = capa do álbum */
+.vinyl__label{position:absolute;inset:calc(50% - var(--label) / 2);border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.25);background:var(--creme-200)}
+.vinyl__label img{width:100%;height:100%;object-fit:cover;display:block}
+.vinyl__label::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle closest-side,transparent 0 30%,rgba(0,0,0,.12) 31%,transparent 33%),url('/textures/paper-grain.png');background-size:auto,200px}
+.vinyl__label{-webkit-mask:radial-gradient(circle closest-side,transparent 0 var(--hl),#000 calc(var(--hl) + .6px));mask:radial-gradient(circle closest-side,transparent 0 var(--hl),#000 calc(var(--hl) + .6px))}
+.vinyl.f-7 .vinyl__label{box-shadow:none}
+/* brilho (fixo, reage ao ponteiro via --sheen) */
+.vinyl__sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:conic-gradient(from var(--sheen),transparent 0deg,rgba(255,244,225,.28) 18deg,transparent 40deg,transparent 180deg,rgba(255,244,225,.2) 198deg,transparent 222deg);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 0 calc(var(--label) + 1%),#000 calc(var(--label) + 5%));mask:radial-gradient(circle closest-side,transparent 0 calc(var(--label) + 1%),#000 calc(var(--label) + 5%));transition:--sheen .4s ease-out}
+.vinyl.is-clear .vinyl__sheen{opacity:.8}
+.vinyl__rim{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.05);pointer-events:none}
+.vinyl.is-clear .vinyl__rim{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4),inset 0 0 0 3px rgba(0,0,0,.08)}
+
+@keyframes vinyl-spin{to{transform:rotate(360deg)}}
+@keyframes liquid-slosh{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-24deg)}}
+@keyframes glitter-drift{0%,100%{transform:translate(0,0) rotate(45deg)}33%{transform:translate(9px,-6px) rotate(140deg)}66%{transform:translate(-7px,8px) rotate(250deg)}}
+@keyframes spin-slow{to{transform:rotate(360deg)}}
+@keyframes eq{0%,100%{height:20%}50%{height:100%}}
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+@keyframes needle-in{from{transform:rotate(-28deg)}to{transform:rotate(0)}}
+
+/* esqueleto (carregando) */
+.skeleton{background:linear-gradient(90deg,rgba(86,41,21,.08) 0,rgba(86,41,21,.16) 40%,rgba(86,41,21,.08) 80%);background-size:800px 100%;animation:shimmer 1.6s linear infinite;border-radius:var(--r-sm)}
+
+/* equalizador "tocando" */
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.eq i{display:block;width:3px;background:currentColor;animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.45s}.eq i:nth-child(4){animation-delay:.1s}
+.eq.is-paused i{animation-play-state:paused;height:30%}
+
+/* landing: grade de discos */
+.bloom-cell{display:flex;align-items:center;justify-content:center}
+.bloom{width:100%;aspect-ratio:1;border-radius:50%;transform:scale(.14);transition:transform .9s cubic-bezier(.2,.8,.2,1.2),opacity .9s;opacity:.55;position:relative}
+.bloom.is-on{transform:scale(1);opacity:1;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+.bloom .bloom__disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;-webkit-mask:radial-gradient(circle closest-side,transparent 0 7%,#000 8%);mask:radial-gradient(circle closest-side,transparent 0 7%,#000 8%)}
+.bloom.is-on .bloom__disc{animation:vinyl-spin 1.8s linear infinite}
+.bloom .bloom__disc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bloom .bloom__lbl{position:absolute;inset:32%;border-radius:50%;overflow:hidden}
+.bloom .bloom__lbl img{width:100%;height:100%;object-fit:cover}
+.bloom .bloom__g{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle closest-side,rgba(255,255,255,.07) 0 .7px,rgba(0,0,0,.1) 1px 1.8px);-webkit-mask:radial-gradient(circle closest-side,transparent 0 34%,#000 35%);mask:radial-gradient(circle closest-side,transparent 0 34%,#000 35%)}
+.bloom .bloom__sh{position:absolute;inset:0;border-radius:50%;mix-blend-mode:screen;background:conic-gradient(from var(--sheen,30deg),transparent,rgba(255,240,220,.35) 6%,transparent 13%,transparent 50%,rgba(255,240,220,.25) 56%,transparent 63%)}
+
+@media (prefers-reduced-motion:reduce){.vinyl__disc,.vinyl__liquid,.glitter,.bloom .bloom__disc,.eq i{animation:none!important}}
+
+/* ==========================================================
+   Adaptações para o app (não estão no handoff original)
+   ========================================================== */
+/* Alvos de toque de 44px: .chip (32px) e .btn-sm (36px) ganham área
+   de clique invisível, sem mudar o visual. */
+.chip,.btn-sm{position:relative}
+.chip::before,.btn-sm::before{content:'';position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.chip:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+/* o vinil é girado pelo Framer Motion (useAnimationFrame), não pela animação CSS */
+.vinyl.is-motion .vinyl__disc,.vinyl.is-motion .vinyl__label{animation:none}
+/* o z-index interno do rótulo não pode vazar para fora do disco (ficava por cima das capas) */
+.vinyl{isolation:isolate}
