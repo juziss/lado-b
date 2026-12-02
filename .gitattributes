@@ -1,0 +1,7 @@
+# Mantém LF em tudo: os scripts rodam dentro de containers Linux.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

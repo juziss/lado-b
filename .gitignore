@@ -1,0 +1,39 @@
+# Segredos e ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependências
+node_modules/
+vendor/
+
+# Builds
+dist/
+build/
+coverage/
+ms-estante/public/build/
+ms-estante/public/hot
+ms-estante/public/storage
+ms-estante/storage/*.key
+ms-estante/bootstrap/cache/*.php
+
+# Laravel
+ms-estante/storage/logs/*.log
+ms-estante/database/*.sqlite
+ms-estante/.phpunit.result.cache
+ms-estante/.phpunit.cache/
+
+# Node / TS
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+
+# Editores e SO
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.swp
