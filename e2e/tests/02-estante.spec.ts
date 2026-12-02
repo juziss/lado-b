@@ -61,7 +61,7 @@ test.describe.serial('Estante e opiniões', () => {
   test('adicionar à estante pelo detalhe e dar nota', async () => {
     await page.getByRole('button', { name: '+ Adicionar à estante' }).click()
     await expect(page.getByText('Adicionado à estante.')).toBeVisible()
-    await page.getByRole('button', { name: 'Dar nota 4' }).click()
+    await page.getByRole('button', { name: '4 estrelas' }).click()
     await expect(page.getByText('Nota salva.')).toBeVisible()
     await expect(page.getByRole('group', { name: 'Nota 4 de 5' })).toBeVisible()
   })
@@ -109,27 +109,37 @@ test.describe.serial('Estante e opiniões', () => {
 
   test('estante: nota, favoritar e remover', async () => {
     await page.goto('/estante')
-    const disc = albumCard(page, ALBUM.title)
-    await expect(disc).toBeVisible()
     await expect(page.getByText('2 discos')).toBeVisible()
+    const shelf = page.getByRole('list', { name: 'Discos na estante' })
+    const selected = page.getByRole('complementary', { name: 'Disco selecionado' })
 
-    await disc.getByRole('button', { name: 'Dar nota 5' }).click()
-    await expect(disc.getByRole('group', { name: 'Nota 5 de 5' })).toBeVisible()
-    await disc.getByRole('button', { name: 'Favoritar' }).click()
-    await expect(disc.getByRole('button', { name: 'Remover dos favoritos' })).toBeVisible()
+    // abre a lombada do disco
+    await shelf.getByRole('button', { name: /^Discovery —/ }).click()
+    await expect(selected.getByRole('heading', { name: ALBUM.title })).toBeVisible()
+
+    await selected.getByRole('button', { name: '5 estrelas' }).click()
+    await expect(selected.getByRole('group', { name: 'Nota 5 de 5' })).toBeVisible()
+    await selected.getByRole('button', { name: 'Favoritar' }).click()
+    await expect(selected.getByRole('button', { name: 'Remover dos favoritos' })).toBeVisible()
 
     // persistiu
     await page.reload()
-    await expect(albumCard(page, ALBUM.title).getByRole('group', { name: 'Nota 5 de 5' })).toBeVisible()
-    await page.getByLabel('Só favoritos').check()
-    await expect(page.getByRole('article')).toHaveCount(1)
-    await page.getByLabel('Só favoritos').uncheck()
+    await shelf.getByRole('button', { name: /^Discovery —/ }).click()
+    await expect(selected.getByRole('group', { name: 'Nota 5 de 5' })).toBeVisible()
     await print(page, '07-estante')
 
-    await albumCard(page, 'Clube Da Esquina').getByRole('button', { name: 'remover' }).click()
-    await expect(albumCard(page, 'Clube Da Esquina')).toHaveCount(0)
+    const favorites = page.getByRole('button', { name: 'Só favoritos' })
+    await favorites.click()
+    await expect(favorites).toHaveAttribute('aria-pressed', 'true')
+    await expect(shelf.getByRole('listitem')).toHaveCount(1)
+    await favorites.click()
+    await expect(shelf.getByRole('listitem')).toHaveCount(2)
+
+    await shelf.getByRole('button', { name: /^Clube Da Esquina —/ }).click()
+    await selected.getByRole('button', { name: 'Remover da estante' }).click()
+    await expect(shelf.getByRole('listitem')).toHaveCount(1)
     await page.reload()
-    await expect(page.getByRole('article')).toHaveCount(1)
+    await expect(shelf.getByRole('listitem')).toHaveCount(1)
   })
 })
 

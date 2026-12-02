@@ -29,7 +29,7 @@ test.describe('Autenticação', () => {
     await page.getByRole('button', { name: 'Criar conta' }).click()
 
     await expect(page).toHaveURL(/\/buscar$/)
-    await expect(page.getByRole('complementary')).toContainText('Teste E2E')
+    await expect(page.getByRole('complementary', { name: 'Menu principal' })).toContainText('Teste E2E')
 
     await logout(page)
     // depois do logout, a área logada não abre mais
