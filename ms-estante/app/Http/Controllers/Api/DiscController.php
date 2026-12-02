@@ -33,6 +33,7 @@ class DiscController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
             'genre' => ['nullable', 'string', 'max:100'],
             'favorite' => ['nullable', 'boolean'],
+            'deezer_album_id' => ['nullable', 'integer'],
             'sort' => ['nullable', Rule::in(array_keys(self::SORTS))],
             'per_page' => ['nullable', 'integer', 'between:1,100'],
         ]);
@@ -43,6 +44,7 @@ class DiscController extends Controller
             ->search($request->input('search'))
             ->when($request->filled('genre'), fn ($q) => $q->where('genre', $request->input('genre')))
             ->when($request->has('favorite'), fn ($q) => $q->where('favorite', $request->boolean('favorite')))
+            ->when($request->filled('deezer_album_id'), fn ($q) => $q->where('deezer_album_id', $request->integer('deezer_album_id')))
             ->withCount('opinions')
             ->orderBy($column, $direction)
             ->paginate($request->integer('per_page', 50));

@@ -1,0 +1,124 @@
+# Lado B: sobe tudo com `docker compose up --build`
+#
+# Os valores entre ${...} vêm do arquivo .env da raiz (copie de .env.example).
+# Sem .env, valem os padrões de desenvolvimento abaixo (não use em produção).
+
+name: lado-b
+
+x-healthcheck: &healthcheck-defaults
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 20s
+
+services:
+  # ---------------- Gateway (porta única) ----------------
+  gateway:
+    build: ./gateway
+    ports:
+      - "${GATEWAY_PORT:-8080}:80"
+    depends_on:
+      ms-estante: { condition: service_healthy }
+      ms-social: { condition: service_healthy }
+      frontend: { condition: service_started }
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+    restart: unless-stopped
+
+  # ---------------- Frontend (SPA servida por Nginx) ----------------
+  frontend:
+    build: ./frontend
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+    restart: unless-stopped
+
+  # ---------------- ms-estante (Laravel) + MySQL ----------------
+  ms-estante:
+    build: ./ms-estante
+    environment:
+      APP_NAME: "Lado B - Estante"
+      APP_ENV: ${APP_ENV:-local}
+      APP_KEY: ${ESTANTE_APP_KEY:-}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: http://localhost:${GATEWAY_PORT:-8080}/api/estante
+      APP_LOCALE: pt_BR
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${MYSQL_DATABASE:-ladob_estante}
+      DB_USERNAME: ${MYSQL_USER:-ladob}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-ladob_dev}
+      SESSION_DRIVER: array
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      DEEZER_CACHE_SECONDS: ${DEEZER_CACHE_SECONDS:-600}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-dev-internal-token}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    ports:
+      - "${ESTANTE_PORT:-8000}:8000"
+    depends_on:
+      mysql: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck-defaults
+      start_period: 60s
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/health"]
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-ladob_estante}
+      MYSQL_USER: ${MYSQL_USER:-ladob}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ladob_dev}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ladob_root_dev}
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+    restart: unless-stopped
+
+  # ---------------- ms-social (Node) + PostgreSQL ----------------
+  ms-social:
+    build: ./ms-social
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-ladob}:${POSTGRES_PASSWORD:-ladob_dev}@postgres:5432/${POSTGRES_DB:-ladob_social}
+      ESTANTE_URL: http://ms-estante:8000
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-dev-internal-token}
+      WEEK_TIMEZONE: ${WEEK_TIMEZONE:-America/Sao_Paulo}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    ports:
+      - "${SOCIAL_PORT:-3000}:3000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      ms-estante: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ladob_social}
+      POSTGRES_USER: ${POSTGRES_USER:-ladob}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ladob_dev}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  postgres-data:
