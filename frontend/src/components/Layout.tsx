@@ -1,64 +1,55 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
+import { useCallback, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
-import { useAuth } from '../lib/auth'
+import { Sidebar } from './layout/Sidebar'
+import { MiniPlayer } from './player/MiniPlayer'
 
-const NAV = [
-  { to: '/buscar', label: 'Buscar' },
-  { to: '/estante', label: 'Minha estante' },
-  { to: '/amigos', label: 'Amigos' },
-  { to: '/recomendacoes', label: 'Recomendações' },
-  { to: '/compatibilidade', label: 'Compatibilidade' },
-  { to: '/perfil', label: 'Perfil' },
-]
-
-/** Layout das telas logadas: menu lateral fixo + conteúdo. */
+/** Layout das telas logadas: lombadas à esquerda, conteúdo e mini player. */
 export function Layout() {
-  const { user, logout } = useAuth()
   const location = useLocation()
+  const reduceMotion = useReducedMotion()
+  const [expanded, setExpanded] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="fixed inset-y-0 left-0 flex w-sidebar flex-col border-r border-border bg-surface p-4">
-        <NavLink to="/estante" className="mb-8 px-3 font-display text-2xl font-bold">
-          Lado <span className="text-accent">B</span>
+    <div className="min-h-screen">
+      {/* barra superior só no celular */}
+      <header className="paper-dark sticky top-0 z-20 flex h-16 items-center justify-between px-4 text-creme-50 md:hidden">
+        <NavLink to="/estante" className="t-script text-[32px]">
+          Lado <span className="text-mostarda-300">B</span>
         </NavLink>
+        <button
+          type="button"
+          className="btn btn-icon border-creme-200 text-creme-50"
+          aria-label="Abrir menu"
+          aria-expanded={drawerOpen}
+          onClick={() => setDrawerOpen(true)}
+        >
+          ☰
+        </button>
+      </header>
 
-        <nav className="flex flex-1 flex-col gap-1">
-          {NAV.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/perfil'}
-              className={({ isActive }) =>
-                `rounded-control px-3 py-2 text-sm transition ${
-                  isActive ? 'bg-surface-2 font-semibold text-text' : 'text-muted hover:text-text'
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
+      <Sidebar
+        expanded={expanded}
+        onToggleExpanded={() => setExpanded((v) => !v)}
+        drawerOpen={drawerOpen}
+        onCloseDrawer={closeDrawer}
+      />
 
-        <div className="border-t border-border pt-4 text-sm">
-          <p className="truncate px-3 text-muted">{user?.name}</p>
-          <button onClick={logout} className="mt-2 px-3 text-muted hover:text-danger">
-            Sair
-          </button>
-        </div>
-      </aside>
-
-      <main className="ml-sidebar flex-1 p-8">
+      <main className="px-4 pt-8 pb-32 md:ml-rail md:px-10 xl:ml-sidebar xl:px-14">
         <motion.div
           key={location.pathname}
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.25 }}
           className="mx-auto max-w-6xl"
         >
           <Outlet />
         </motion.div>
       </main>
+
+      <MiniPlayer />
     </div>
   )
 }

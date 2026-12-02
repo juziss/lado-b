@@ -1,42 +1,31 @@
-import { useEffect, useState } from 'react'
+import { usePlayer, type PlayerTrack } from '../lib/player'
 
-/**
- * Toca o preview de 30s do Deezer. Um único <audio> para o app inteiro:
- * dar play em uma faixa para a anterior.
- */
-const audio = typeof Audio !== 'undefined' ? new Audio() : null
-const EVENT = 'ladob:preview'
+/** Toca/pausa a prévia de 30s de uma faixa (player único do app). */
+export function PreviewButton({ track }: { track: PlayerTrack | null }) {
+  const player = usePlayer()
 
-export function PreviewButton({ url }: { url: string | null }) {
-  const [playing, setPlaying] = useState(false)
+  if (!track) return <span className="t-label w-24 text-right text-cafe-300">sem prévia</span>
 
-  useEffect(() => {
-    const onChange = () => setPlaying(Boolean(audio && !audio.paused && audio.src === url))
-    window.addEventListener(EVENT, onChange)
-    audio?.addEventListener('ended', onChange)
-    audio?.addEventListener('pause', onChange)
-    return () => {
-      window.removeEventListener(EVENT, onChange)
-      audio?.removeEventListener('ended', onChange)
-      audio?.removeEventListener('pause', onChange)
-    }
-  }, [url])
-
-  if (!url || !audio) return <span className="w-16 text-xs text-muted">sem prévia</span>
-
-  const toggle = async () => {
-    if (playing) {
-      audio.pause()
-    } else {
-      audio.src = url
-      await audio.play().catch(() => undefined)
-    }
-    window.dispatchEvent(new Event(EVENT))
-  }
+  const playing = player.isPlaying(track.id)
 
   return (
-    <button type="button" onClick={toggle} className="w-16 text-xs font-medium text-accent hover:underline">
-      {playing ? '❚❚ pausar' : '▶ ouvir'}
+    <button
+      type="button"
+      onClick={() => player.toggle(track)}
+      aria-pressed={playing}
+      aria-label={`${playing ? 'pausar' : 'ouvir'} ${track.title}`}
+      className={`btn btn-sm min-w-24 ${playing ? 'btn-accent' : 'btn-ghost'}`}
+    >
+      {playing ? (
+        <>
+          <span className="eq" aria-hidden>
+            <i /><i /><i /><i />
+          </span>
+          pausar
+        </>
+      ) : (
+        <>▶ ouvir</>
+      )}
     </button>
   )
 }
