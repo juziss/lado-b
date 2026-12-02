@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { OpinionItem } from '../components/OpinionItem'
 import { PreviewButton } from '../components/PreviewButton'
-import { Cover, Empty, ErrorMessage, formatDate, formatDuration, Loading, Rating } from '../components/ui'
+import { Cover, Empty, ErrorMessage, formatDuration, Loading, Rating } from '../components/ui'
 import { errorMessage } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
@@ -106,6 +107,7 @@ export default function AlbumDetail() {
           {disc ? (
             <form onSubmit={sendOpinion} className="mb-4 flex flex-col gap-2">
               <textarea
+                aria-label="Nova opinião"
                 className="input min-h-24"
                 placeholder="O que você achou desse disco?"
                 value={text}
@@ -124,15 +126,20 @@ export default function AlbumDetail() {
           {opinions.data?.data.length === 0 && <Empty>Ninguém opinou sobre esse disco ainda.</Empty>}
           <ul className="flex flex-col gap-3">
             {opinions.data?.data.map((o) => (
-              <li key={o.id} className="card">
-                <p className="text-sm text-muted">
-                  <Link to={o.user_id === user?.id ? '/perfil' : `/perfil/${o.user_id}`} className="font-semibold text-text hover:underline">
-                    {o.user?.name}
-                  </Link>{' '}
-                  · {formatDate(o.created_at)}
-                </p>
-                <p className="mt-1 whitespace-pre-line">{o.text}</p>
-              </li>
+              <OpinionItem
+                key={o.id}
+                opinion={o}
+                meId={user?.id}
+                onChanged={(updated) =>
+                  opinions.setData({
+                    ...opinions.data!,
+                    data: opinions.data!.data.map((x) => (x.id === updated.id ? updated : x)),
+                  })
+                }
+                onDeleted={(id) =>
+                  opinions.setData({ ...opinions.data!, data: opinions.data!.data.filter((x) => x.id !== id) })
+                }
+              />
             ))}
           </ul>
         </div>

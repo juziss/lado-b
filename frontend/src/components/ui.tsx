@@ -40,11 +40,13 @@ export function Cover({ src, alt, className = '' }: { src: string | null | undef
 /** Estrelas de 1 a 5. Com onChange, vira editável (clicar na nota atual limpa). */
 export function Rating({ value, onChange }: { value: number | null; onChange?: (v: number | null) => void }) {
   return (
-    <div className="flex gap-0.5" aria-label={`Nota ${value ?? 0} de 5`}>
+    <div className="flex gap-0.5" role="group" aria-label={`Nota ${value ?? 0} de 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
           type="button"
+          aria-label={`Dar nota ${n}`}
+          aria-pressed={n <= (value ?? 0)}
           disabled={!onChange}
           onClick={() => onChange?.(value === n ? null : n)}
           className={`text-lg leading-none ${n <= (value ?? 0) ? 'text-star' : 'text-border'} ${onChange ? 'hover:scale-110' : 'cursor-default'}`}

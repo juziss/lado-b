@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { AuthShell } from '../components/AuthShell'
 import { ErrorMessage } from '../components/ui'
 import { errorMessage } from '../lib/api'
@@ -7,8 +7,6 @@ import { useAuth } from '../lib/auth'
 
 export default function Login() {
   const { login } = useAuth()
-  const navigate = useNavigate()
-  const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -19,9 +17,7 @@ export default function Login() {
     setSending(true)
     setError(null)
     try {
-      await login(email, password)
-      const from = (location.state as { from?: string } | null)?.from
-      navigate(from ?? '/estante', { replace: true })
+      await login(email, password) // o <GuestOnly> redireciona
     } catch (err) {
       setError(errorMessage(err))
     } finally {

@@ -43,6 +43,9 @@ api.interceptors.response.use(
 /** Mensagem legível a partir de um erro da API (Laravel ou Express). */
 export function errorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
+    if (error.response?.status === 429) return 'Muitas tentativas seguidas. Aguarde um minuto e tente de novo.'
+    if (error.response?.status === 503) return 'Serviço temporariamente indisponível. Tente de novo em instantes.'
+
     const data = error.response?.data as
       | { message?: string; errors?: Record<string, string[]> | { message: string }[] }
       | undefined

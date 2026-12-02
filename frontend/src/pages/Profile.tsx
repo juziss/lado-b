@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { errorMessage } from '../lib/api'
 import { AlbumCard } from '../components/AlbumCard'
 import { Empty, ErrorMessage, Loading, PageHeader, Rating } from '../components/ui'
 import { useAuth } from '../lib/auth'
@@ -18,10 +20,22 @@ export default function Profile() {
   const discs = useApi(() => estanteApi.userDiscs(userId), [userId])
   const recs = useApi(() => socialApi.userRecommendations(userId), [userId])
 
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
   async function toggleFollow() {
-    if (status.data?.i_follow) await socialApi.unfollow(userId)
-    else await socialApi.follow(userId)
-    status.reload()
+    if (!status.data) return
+    setBusy(true)
+    setError(null)
+    try {
+      if (status.data.i_follow) await socialApi.unfollow(userId)
+      else await socialApi.follow(userId)
+      status.setData(await socialApi.followStatus(userId))
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
   }
 
   if (profile.loading) return <Loading />
@@ -48,15 +62,22 @@ export default function Profile() {
           ) : (
             <div className="flex gap-2">
               <Link to={`/compatibilidade?com=${userId}`} className="btn btn-ghost">Compatibilidade</Link>
-              <button className={`btn ${status.data?.i_follow ? 'btn-ghost' : 'btn-primary'}`} onClick={toggleFollow}>
-                {status.data?.i_follow ? 'Seguindo' : 'Seguir'}
-              </button>
+              {status.data && (
+                <button
+                  className={`btn ${status.data.i_follow ? 'btn-ghost' : 'btn-primary'}`}
+                  onClick={toggleFollow}
+                  disabled={busy}
+                >
+                  {status.data.i_follow ? 'Seguindo' : 'Seguir'}
+                </button>
+              )}
             </div>
           )
         }
       />
 
       {isMe && me?.email && <p className="-mt-4 mb-6 text-sm text-muted">{me.email}</p>}
+      <ErrorMessage message={error} />
 
       <h2 className="mb-3 text-lg font-semibold">Recomendações recentes</h2>
       {recs.data?.length === 0 && <p className="mb-6 text-sm text-muted">Nenhuma recomendação ainda.</p>}

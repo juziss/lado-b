@@ -35,7 +35,12 @@ export const estanteApi = {
   discs: (
     params: { search?: string; favorite?: boolean; sort?: string; per_page?: number; deezer_album_id?: number } = {},
   ) =>
-    api.get<Paginated<Disc>>(`${base}/discs`, { params }).then((r) => r.data),
+    api
+      .get<Paginated<Disc>>(`${base}/discs`, {
+        // na query string o Laravel aceita booleanos como 1/0, não "true"/"false"
+        params: { ...params, favorite: params.favorite === undefined ? undefined : Number(params.favorite) },
+      })
+      .then((r) => r.data),
   addDisc: (body: { deezer_album_id: number; rating?: number; favorite?: boolean }) =>
     api.post<Disc>(`${base}/discs`, body).then((r) => r.data),
   updateDisc: (id: number, body: { rating?: number | null; favorite?: boolean; genre?: string | null }) =>

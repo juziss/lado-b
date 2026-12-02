@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { AuthShell } from '../components/AuthShell'
 import { ErrorMessage } from '../components/ui'
 import { errorMessage } from '../lib/api'
@@ -7,7 +7,6 @@ import { useAuth } from '../lib/auth'
 
 export default function Register() {
   const { register } = useAuth()
-  const navigate = useNavigate()
   const [form, setForm] = useState({ name: '', email: '', password: '', password_confirmation: '' })
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
@@ -20,8 +19,7 @@ export default function Register() {
     setSending(true)
     setError(null)
     try {
-      await register(form)
-      navigate('/buscar', { replace: true })
+      await register(form) // o <GuestOnly> redireciona para /buscar
     } catch (err) {
       setError(errorMessage(err))
     } finally {

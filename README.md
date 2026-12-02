@@ -169,6 +169,23 @@ cd ms-social && npm test         # Jaccard e cálculo da semana
 cd frontend && npm run build     # checagem de tipos e build
 ```
 
+### Ponta a ponta (Playwright)
+
+Com o docker-compose de pé, roda os fluxos num Chromium de verdade: cadastro, login e logout,
+busca, prévia, estante (nota, favorito, remover), opiniões (criar, editar, apagar), erros,
+seguir, feed, recomendação e compatibilidade. Também tira um print de cada tela.
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium
+E2E_BASE_URL=http://localhost:8080 PRINTS_DIR=../docs/prints/atual npm test
+npm run report    # relatório HTML
+```
+
+Os usuários de teste (`e2e.*@ladob.test`) são apagados ao fim da suíte (`php artisan e2e:limpar`).
+Para mantê-los, use `E2E_KEEP_DATA=1`. Prints de cada fase em [`docs/prints/`](docs/prints/).
+
 ## Estrutura
 
 ```
