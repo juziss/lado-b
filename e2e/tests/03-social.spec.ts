@@ -33,6 +33,18 @@ test.describe.serial('Social (Ana)', () => {
     await expect(page.getByRole('region', { name: 'Pessoas' }).getByRole('listitem').filter({ hasText: 'Bruno Souza' }).getByRole('button', { name: 'Seguindo' })).toBeVisible()
   })
 
+  test('quem eu sigo e quem me segue', async () => {
+    await page.goto('/amigos')
+    const connections = page.getByRole('region', { name: 'Conexões' })
+    await expect(connections.getByRole('list', { name: 'Quem eu sigo' }).getByText('Bruno Souza')).toBeVisible()
+
+    await connections.getByRole('button', { name: /Quem me segue/ }).click()
+    const followers = connections.getByRole('list', { name: 'Quem me segue' })
+    // pelo seed, Bruno e Carla seguem a Ana
+    await expect(followers.getByText('Bruno Souza')).toBeVisible()
+    await expect(followers.getByText('Carla Mendes')).toBeVisible()
+  })
+
   test('feed de opiniões dos amigos', async () => {
     await page.goto('/amigos')
     await expect(page.getByText('In Rainbows')).toBeVisible() // opinião do Bruno
@@ -47,8 +59,15 @@ test.describe.serial('Social (Ana)', () => {
     await select.selectOption({ label: 'Transa — Caetano Veloso' })
     await page.getByPlaceholder('Por quê? (opcional)').fill('Pra ouvir no domingo')
     await page.getByRole('button', { name: /Recomendar|Trocar/ }).click()
-    await expect(page.getByRole('link', { name: 'Transa' })).toBeVisible()
-    await expect(page.getByText('“Pra ouvir no domingo”')).toBeVisible()
+    const mine = page.getByRole('region', { name: /minha recomendação/i })
+    await expect(mine.getByRole('link', { name: 'Transa' })).toBeVisible()
+    await expect(mine.getByText('“Pra ouvir no domingo”')).toBeVisible()
+    await expect(mine.getByText(/Recomendação (salva|trocada)\./)).toBeVisible()
+
+    // histórico das semanas anteriores (o seed cria recomendações de semanas passadas)
+    const history = page.getByRole('region', { name: 'Semanas anteriores' })
+    await expect(history.getByRole('heading', { name: /^Semana de \d{2}\/\d{2}$/ }).first()).toBeVisible()
+    await expect(history.getByText('Sua recomendação').first()).toBeVisible()
     await print(page, '09-recomendacoes')
   })
 
