@@ -30,7 +30,8 @@ interface SidebarProps {
 
 /**
  * Menu lateral em "lombadas de disco".
- * ≥ 1280px: 264px fixo · 768–1279px: trilho de 92px (só ícones) com botão para expandir · < 768px: gaveta.
+ * ≥ 1280px: 264px · 768–1279px: trilho de 92px (só ícones) com botão para expandir · < 768px: gaveta.
+ * A partir de 768px fica grudado no topo da janela (sticky, altura 100dvh) dentro da coluna do Layout.
  */
 export function Sidebar({ expanded, onToggleExpanded, drawerOpen, onCloseDrawer }: SidebarProps) {
   const { user, logout } = useAuth()
@@ -57,7 +58,8 @@ export function Sidebar({ expanded, onToggleExpanded, drawerOpen, onCloseDrawer 
 
       <aside
         aria-label="Menu principal"
-        className={`paper-dark fixed inset-y-0 left-0 z-40 flex w-sidebar flex-col py-6 text-creme-50 shadow-[6px_0_0_#2B140A] transition-[transform,width] duration-300 ease-needle
+        className={`paper-dark fixed inset-y-0 left-0 z-40 flex w-sidebar flex-col overflow-x-hidden overflow-y-auto py-6 text-creme-50 shadow-[6px_0_0_#2B140A] transition-[transform,width] duration-300 ease-needle
+          md:sticky md:top-0 md:bottom-auto md:h-dvh
           ${drawerOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'} md:visible md:translate-x-0
           ${expanded ? 'md:w-sidebar' : 'md:w-rail'} xl:w-sidebar`}
       >

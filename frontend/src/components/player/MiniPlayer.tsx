@@ -3,7 +3,11 @@ import { Link } from 'react-router'
 import { usePlayer } from '../../lib/player'
 import { Vinyl } from '../vinyl/Vinyl'
 
-/** Mini player fixo no rodapé enquanto há uma prévia carregada. */
+/**
+ * Mini player enquanto há uma prévia carregada. Fica no fim do <main>, com
+ * position: sticky no rodapé da janela: acompanha a rolagem, mas ocupa o próprio
+ * espaço no fluxo, então no fim da página nada fica escondido atrás dele.
+ */
 export function MiniPlayer() {
   const { track, playing, progress, pause, resume, close } = usePlayer()
 
@@ -15,7 +19,7 @@ export function MiniPlayer() {
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
-          className="window fixed right-4 bottom-4 left-4 z-40 flex items-center gap-4 p-3 md:left-auto md:w-[26rem]"
+          className="window sticky bottom-4 z-30 mt-10 ml-auto flex w-full items-center gap-4 p-3 md:w-[26rem]"
         >
           <Link to={`/album/${track.albumId}`} className="shrink-0" aria-label={`Abrir ${track.albumTitle}`}>
             <Vinyl size={56} cover={track.cover} spinning={playing} />
