@@ -49,13 +49,23 @@ test.describe.serial('Estante e opiniões', () => {
     const track = page.getByRole('listitem').filter({ hasText: 'One More Time' })
     // o MP3 de 30s do Deezer é realmente baixado
     const mp3 = page.waitForResponse((r) => r.url().includes('preview') && r.url().includes('.mp3'))
+    const disc = page.locator('.vinyl__disc').first()
+    const angleBefore = await disc.evaluate((el) => getComputedStyle(el).transform)
     await track.getByRole('button', { name: /ouvir/ }).click()
     expect((await mp3).status()).toBeLessThan(400)
     await expect(track.getByRole('button', { name: /pausar/ })).toBeVisible()
+    // o vinil do cabeçalho gira enquanto a prévia toca
+    await expect.poll(() => disc.evaluate((el) => getComputedStyle(el).transform)).not.toBe(angleBefore)
     await page.waitForTimeout(1500)
     await expect(track.getByRole('button', { name: /pausar/ })).toBeVisible() // continua tocando
     await track.getByRole('button', { name: /pausar/ }).click()
     await expect(track.getByRole('button', { name: /ouvir/ })).toBeVisible()
+    // pausado, o disco para no ponto em que estava (não volta ao zero)
+    await page.waitForTimeout(300)
+    const stopped = await disc.evaluate((el) => getComputedStyle(el).transform)
+    await page.waitForTimeout(600)
+    expect(await disc.evaluate((el) => getComputedStyle(el).transform)).toBe(stopped)
+    expect(stopped).not.toBe(angleBefore)
   })
 
   test('adicionar à estante pelo detalhe e dar nota', async () => {
@@ -71,6 +81,17 @@ test.describe.serial('Estante e opiniões', () => {
     await page.getByRole('button', { name: 'Publicar' }).click()
     const mine = page.getByTestId('opinion').filter({ hasText: OPINION })
     await expect(mine).toBeVisible()
+    // o retorno aparece junto do formulário, não no topo da página
+    await expect(page.getByRole('region', { name: 'Opiniões' }).getByText('Opinião publicada.')).toBeVisible()
+
+    // com o mini player aberto, rolar até o fim: ele não cobre a última opinião
+    const player = page.getByRole('complementary', { name: 'Prévia tocando' })
+    await expect(player).toBeVisible()
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.waitForTimeout(300)
+    const playerBox = (await player.boundingBox())!
+    const opinionBox = (await mine.boundingBox())!
+    expect(opinionBox.y + opinionBox.height).toBeLessThanOrEqual(playerBox.y)
     await print(page, '06-album-detalhe')
 
     await mine.getByRole('button', { name: 'Editar' }).click()

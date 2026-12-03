@@ -5,7 +5,14 @@ import path from 'node:path'
 export const PRINTS_DIR = path.resolve(process.env.PRINTS_DIR ?? '../docs/prints/atual')
 mkdirSync(PRINTS_DIR, { recursive: true })
 
-/** Salva um print da página inteira em PRINTS_DIR/<nome>.png */
+/**
+ * Salva um print da página inteira em PRINTS_DIR/<nome>.png.
+ *
+ * Nas telas logadas, em vez de `fullPage` (que desenha elementos fixed/sticky na
+ * posição da janela original, no meio da imagem), estica a janela até a altura do
+ * documento, tira o print e volta ao tamanho anterior. Assim o menu lateral ocupa
+ * a altura toda e o mini player aparece no fim da página, como quem rola até lá vê.
+ */
 export async function print(page: Page, name: string) {
   await page.waitForLoadState('networkidle')
   // espera as imagens visíveis terminarem de carregar
@@ -14,7 +21,17 @@ export async function print(page: Page, name: string) {
       [...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => (i.onload = i.onerror = r))),
     ),
   )
-  await page.screenshot({ path: path.join(PRINTS_DIR, `${name}.png`), fullPage: true })
+  // Telas públicas (landing, login) têm seções com altura da janela: lá vale o fullPage normal.
+  if ((await page.locator('aside[aria-label="Menu principal"]').count()) === 0) {
+    await page.screenshot({ path: path.join(PRINTS_DIR, `${name}.png`), fullPage: true })
+    return
+  }
+  const viewport = page.viewportSize()!
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  await page.setViewportSize({ width: viewport.width, height: Math.max(viewport.height, height) })
+  await page.waitForTimeout(300) // deixa o layout assentar com a nova altura
+  await page.screenshot({ path: path.join(PRINTS_DIR, `${name}.png`) })
+  await page.setViewportSize(viewport)
 }
 
 export const DEMO = { ana: 'ana@ladob.test', bruno: 'bruno@ladob.test', password: 'password' }
