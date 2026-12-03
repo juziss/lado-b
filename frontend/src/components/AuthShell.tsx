@@ -2,7 +2,7 @@ import { useReducedMotion } from 'framer-motion'
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { MOCK_ALBUMS } from '../mocks/albums'
-import { Tonearm } from './vinyl/Tonearm'
+import { Tonearm, tonearmBox } from './vinyl/Tonearm'
 import { Vinyl } from './vinyl/Vinyl'
 
 /** Moldura de login e cadastro: vitrola à esquerda, formulário numa "janela" à direita. */
@@ -12,9 +12,13 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_minmax(420px,520px)]">
       <aside aria-hidden className="paper-dark relative hidden items-center justify-center overflow-hidden lg:flex">
-        <div className="relative">
-          <Vinyl size={420} material="liquid" color="#C44C18" color2="#FFBF52" cover={MOCK_ALBUMS[1]!.cover} spinning={!reduceMotion} />
-          <Tonearm down size={300} className="absolute -top-10 -right-24" />
+        {/* disco com largura relativa ao painel; braço posicionado em frações dela
+            (pivô no canto superior direito, agulha nos sulcos, a ~0,39 do raio) */}
+        <div className="relative -translate-x-[4%] w-[min(420px,70%)]">
+          <Vinyl size={420} material="liquid" color="#C44C18" color2="#FFBF52" cover={MOCK_ALBUMS[1]!.cover} spinning={!reduceMotion} className="w-full!" />
+          <div style={tonearmBox({ pivotX: 0.98, pivotY: 0.02, length: 0.61 })}>
+            <Tonearm down />
+          </div>
         </div>
         <p className="t-script absolute bottom-10 left-10 text-[56px] text-creme-50">
           Lado <span className="text-mostarda-300">B</span>
