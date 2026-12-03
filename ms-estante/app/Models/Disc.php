@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Database\Factories\DiscFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +17,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['deezer_album_id', 'title', 'artist', 'genre', 'cover_url', 'rating', 'favorite'])]
 class Disc extends Model
 {
+    /** @use HasFactory<DiscFactory> */
+    use HasFactory;
+
     protected function casts(): array
     {
         return [
