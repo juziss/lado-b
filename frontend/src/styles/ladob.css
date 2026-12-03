@@ -1,8 +1,8 @@
 /* ==========================================================
    LADO B · design tokens + componentes base
    Origem: design/handoff/styles/ladob.css (Claude Design).
-   Adaptado: a fonte Laelia NÃO é usada (a licença proíbe redistribuir
-   os arquivos); a fonte "script" é a Fraunces itálica. Fraunces, Libre
+   Adaptado: a fonte Laelia NÃO é usada (licença não confirmada, então
+   os arquivos não são redistribuídos); a fonte "script" é a Fraunces itálica. Fraunces, Libre
    Franklin e Courier Prime vêm do Google Fonts (index.html).
    Importado em index.css dentro de @layer components, para que as
    utilidades do Tailwind possam sobrescrever estas classes.
