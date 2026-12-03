@@ -16,6 +16,14 @@ atrás de um API Gateway.
 | `gateway`    | Nginx                                    | equipe      |
 | `frontend`   | React 19 + Vite + TS + Tailwind 4 + Framer Motion + React Router | equipe |
 
+## Documentação
+
+- [`docs/requisitos.md`](docs/requisitos.md): área de negócio, requisitos funcionais (RF), regras de
+  negócio (RN) e requisitos não funcionais (RNF), com o serviço que atende cada um.
+- [`docs/arquitetura.md`](docs/arquitetura.md): diagrama, comunicação entre os serviços, o porquê de
+  cada decisão (proxy do Deezer, rotas internas, cache do token) e limitações conhecidas.
+- [`docs/prints/final/`](docs/prints/final/): prints de todas as telas na versão de entrega.
+
 ## Arquitetura
 
 ```
@@ -126,6 +134,7 @@ Rotas internas (só ms-social, header `X-Internal-Token`): `GET /api/internal/us
 | GET | `/recommendations/me/current` | Minha recomendação desta semana |
 | DELETE | `/recommendations/me/current` | Remove a desta semana |
 | GET | `/recommendations/friends?week=YYYY-MM-DD` | Recomendações de quem eu sigo (padrão: semana atual) |
+| GET | `/recommendations/history?weeks=8` | Semanas anteriores (minhas e de quem eu sigo), agrupadas por semana |
 | GET | `/recommendations/users/{userId}` | Histórico de alguém |
 | GET | `/compatibility/{userId}` | Eu × outra pessoa |
 | GET | `/compatibility/{userA}/{userB}` | Quaisquer duas pessoas |
