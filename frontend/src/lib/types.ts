@@ -105,6 +105,11 @@ export interface Recommendation {
   user?: User | null
 }
 
+export interface RecommendationWeek {
+  week_start: string
+  recommendations: Recommendation[]
+}
+
 export interface JaccardResult {
   common: string[]
   common_count: number

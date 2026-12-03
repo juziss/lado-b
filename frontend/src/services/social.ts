@@ -1,5 +1,5 @@
 import { api } from '../lib/api'
-import type { Compatibility, FollowRow, FollowStatus, Opinion, Recommendation } from '../lib/types'
+import type { Compatibility, FollowRow, FollowStatus, Opinion, Recommendation, RecommendationWeek } from '../lib/types'
 
 const base = '/social'
 
@@ -25,6 +25,13 @@ export const socialApi = {
   friendsRecommendations: (week?: string) =>
     api
       .get<{ week_start: string; data: Recommendation[] }>(`${base}/recommendations/friends`, { params: { week } })
+      .then((r) => r.data),
+  /** Semanas anteriores (minhas e de quem eu sigo), agrupadas por semana. */
+  recommendationsHistory: (weeks = 8) =>
+    api
+      .get<{ current_week: string; from_week: string; data: RecommendationWeek[] }>(`${base}/recommendations/history`, {
+        params: { weeks },
+      })
       .then((r) => r.data),
   userRecommendations: (userId: number) =>
     api.get<{ data: Recommendation[] }>(`${base}/recommendations/users/${userId}`).then((r) => r.data.data),
