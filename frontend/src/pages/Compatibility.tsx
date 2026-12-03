@@ -62,7 +62,7 @@ export default function Compatibility() {
             </p>
           </section>
 
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
             <Breakdown title="Artistas em comum" data={result.data.artists} weight={result.data.weights.artists} />
             <Breakdown title="Gêneros em comum" data={result.data.genres} weight={result.data.weights.genres} />
           </div>

@@ -53,7 +53,7 @@ export default function Profile() {
 
   return (
     <>
-      <header className="window mb-10 grid items-center gap-8 p-6 md:grid-cols-[auto_1fr] md:p-8">
+      <header className="window mb-10 grid grid-cols-[minmax(0,1fr)] items-center gap-8 p-6 md:grid-cols-[auto_minmax(0,1fr)] md:p-8">
         <div className="mx-auto">
           <Vinyl size={170} material="splatter" texture="/textures/splatter-red.jpg" cover={favorite?.cover_url} label={favorite ? `Disco favorito: ${favorite.title}` : undefined} />
         </div>
@@ -63,7 +63,7 @@ export default function Profile() {
           {isMe && me?.email && <p className="mt-1 text-ink-soft">{me.email}</p>}
           {status.data?.follows_me && <p className="t-label mt-2 text-oliva-700">segue você</p>}
 
-          <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+          <dl className="mt-5 grid grid-cols-2 gap-x-8 gap-y-3 sm:flex sm:flex-wrap">
             {stats.map(([n, label]) => (
               <div key={label}>
                 <dt className="t-label text-ink-soft">{label}</dt>
