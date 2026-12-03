@@ -1,6 +1,11 @@
 #!/bin/sh
 set -e
 
+# Com argumentos, só roda o comando pedido (ex.: docker compose run --rm ms-estante php artisan key:generate --show).
+if [ "$#" -gt 0 ]; then
+  exec "$@"
+fi
+
 # Sem APP_KEY, gera uma temporária (a API usa tokens Sanctum, que não dependem dela).
 if [ -z "$APP_KEY" ]; then
   APP_KEY="base64:$(head -c 32 /dev/urandom | base64)"
@@ -17,5 +22,5 @@ fi
 
 php artisan optimize > /dev/null
 
-echo "[ms-estante] pronto na porta 8000"
-exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload
+echo "[ms-estante] FrankenPHP na porta 8000"
+exec frankenphp run --config /etc/caddy/Caddyfile

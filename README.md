@@ -26,7 +26,7 @@ atrás de um API Gateway.
                     │  /api/estante/internal/*  → bloqueado (404)                                   │
                     └───────────────────────────────────────────────────────────────────────────────┘
                               │                                   │
-                      ms-estante (Laravel)  ◀─── HTTP ───  ms-social (Node)
+                   ms-estante (Laravel/FrankenPHP) ◀─ HTTP ─ ms-social (Node)
                       usuários, tokens,        valida token  seguidores, feed,
                       Deezer, discos,          /internal/*   recomendações,
                       opiniões                               compatibilidade
@@ -165,9 +165,13 @@ npm run dev     # http://localhost:5173. O /api vai para o gateway (VITE_GATEWAY
 ## Testes
 
 ```bash
+cd ms-estante && composer install && php artisan test   # 37 testes de feature (SQLite em memória, Deezer falso)
 cd ms-social && npm test         # Jaccard e cálculo da semana
 cd frontend && npm run build     # checagem de tipos e build
 ```
+
+Os testes do ms-estante não chamam o Deezer de verdade: `tests/Concerns/FakesDeezer.php` devolve
+respostas falsas no formato da API, e o `TestCase` liga `Http::preventStrayRequests()`.
 
 ### Ponta a ponta (Playwright)
 

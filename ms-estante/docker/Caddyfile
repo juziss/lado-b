@@ -1,0 +1,27 @@
+# Caddyfile do ms-estante (FrankenPHP).
+# Só HTTP na porta 8000: o TLS, se houver, fica na frente do gateway.
+{
+	frankenphp
+	admin off
+	auto_https off
+	servers {
+		# o gateway (Nginx) fica na frente e repassa X-Forwarded-*
+		trusted_proxies static private_ranges
+		# sem TLS aqui dentro, então só HTTP/1.1 (HTTP/2 e 3 exigem TLS)
+		protocols h1
+	}
+	log {
+		output stderr
+		format console
+		level WARN
+	}
+}
+
+:8000 {
+	root * /var/www/html/public
+	encode zstd gzip
+
+	# Sem log de acesso aqui: o gateway já registra cada requisição.
+	# serve arquivos de public/ e manda o resto para o index.php do Laravel
+	php_server
+}

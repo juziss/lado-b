@@ -1,7 +1,12 @@
-FROM php:8.5-cli-alpine
+# ms-estante em produção: FrankenPHP (servidor Caddy com o PHP embutido).
+# Um processo só, sem php-fpm + Nginx + supervisor dentro do container.
+FROM dunglas/frankenphp:1-php8.5-alpine
 
-# Extensão do MySQL (curl, mbstring, openssl etc. já vêm na imagem oficial)
-RUN docker-php-ext-install pdo_mysql
+# Extensão do MySQL e OPcache (curl, mbstring, openssl etc. já vêm na imagem).
+RUN install-php-extensions pdo_mysql opcache \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/php.ini "$PHP_INI_DIR/conf.d/zz-ladob.ini"
+COPY docker/Caddyfile /etc/caddy/Caddyfile
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -13,13 +18,13 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 
 COPY . .
 
-RUN composer dump-autoload --optimize --no-dev \
+RUN composer dump-autoload --optimize --classmap-authoritative --no-dev \
     && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache
+    && chown -R www-data:www-data storage bootstrap/cache /config/caddy /data/caddy
 
+# Sem root: a porta 8000 não exige privilégio.
 USER www-data
 
-ENV PHP_CLI_SERVER_WORKERS=4
 EXPOSE 8000
 
 ENTRYPOINT ["sh", "/var/www/html/docker/entrypoint.sh"]

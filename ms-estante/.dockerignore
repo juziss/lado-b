@@ -11,3 +11,5 @@ storage/framework/views/*
 bootstrap/cache/*.php
 database/*.sqlite
 .phpunit.cache
+tests
+phpunit.xml
