@@ -2,7 +2,8 @@ import { useReducedMotion } from 'framer-motion'
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { MOCK_ALBUMS } from '../mocks/albums'
-import { Tonearm, tonearmBox } from './vinyl/Tonearm'
+import { Tonearm } from './vinyl/Tonearm'
+import { tonearmBox } from './vinyl/tonearmGeometry'
 import { Vinyl } from './vinyl/Vinyl'
 
 /** Moldura de login e cadastro: vitrola à esquerda, formulário numa "janela" à direita. */

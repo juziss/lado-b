@@ -87,4 +87,4 @@ ms-social em `/api/social/...`.
 | RNF07 | **Segurança.** | Senhas com bcrypt; nenhum `.env` versionado; `APP_ENV=production` e `APP_DEBUG=false` por padrão; ms-estante e ms-social rodam sem root; limites de tentativas (RN14). |
 | RNF08 | **Desempenho.** | Cache de 10 min das respostas do Deezer; OPcache no PHP; o frontend é estático, servido pelo Nginx. |
 | RNF09 | **Usabilidade e acessibilidade.** | Responsivo de 390 a 1440 px (menu fixo, trilho ou gaveta); alvos de toque de 44 px; `prefers-reduced-motion`; rótulos ARIA (estrelas, player, menu); textos em pt-BR. |
-| RNF10 | **Testabilidade.** | 37 testes de feature no ms-estante (Deezer falso), 9 testes unitários no ms-social e 21 testes ponta a ponta (Playwright) contra o compose. |
+| RNF10 | **Testabilidade.** | 37 testes de feature no ms-estante (Deezer falso), 9 testes unitários no ms-social e 23 testes ponta a ponta (Playwright) contra o compose, inclusive em 1024 e 390 px. |

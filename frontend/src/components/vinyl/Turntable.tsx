@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Cover } from '../ui'
-import { Tonearm, tonearmBox } from './Tonearm'
+import { Tonearm } from './Tonearm'
+import { tonearmBox } from './tonearmGeometry'
 import { Vinyl } from './Vinyl'
 
 /**

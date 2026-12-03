@@ -186,13 +186,14 @@ respostas falsas no formato da API, e o `TestCase` liga `Http::preventStrayReque
 
 Com o docker-compose de pé, roda os fluxos num Chromium de verdade: cadastro, login e logout,
 busca, prévia, estante (nota, favorito, remover), opiniões (criar, editar, apagar), erros,
-seguir, feed, recomendação e compatibilidade. Também tira um print de cada tela.
+seguir, seguidores, feed, recomendação (e histórico) e compatibilidade, e confere que as telas
+principais não estouram a largura em 1024 e 390 px. Também tira um print de cada tela.
 
 ```bash
 cd e2e
 npm install
 npx playwright install chromium
-E2E_BASE_URL=http://localhost:8080 PRINTS_DIR=../docs/prints/atual npm test
+E2E_BASE_URL=http://localhost:8080 PRINTS_DIR=../docs/prints/final npm test
 npm run report    # relatório HTML
 ```
 
