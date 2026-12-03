@@ -24,3 +24,26 @@ export function weekStart(date: Date = new Date(), timeZone: string = config.tim
 export function normalizeWeek(value: string): string {
   return weekStart(new Date(`${value}T12:00:00Z`), 'UTC');
 }
+
+/** Segunda-feira `n` semanas antes (n > 0) ou depois (n < 0) de `week` ('YYYY-MM-DD'). */
+export function shiftWeek(week: string, n: number): string {
+  const date = new Date(`${normalizeWeek(week)}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 7 * n);
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * Agrupa recomendações por semana, da mais recente para a mais antiga,
+ * mantendo a ordem original dentro de cada semana.
+ */
+export function groupByWeek<T extends { week_start: string }>(rows: T[]): { week_start: string; recommendations: T[] }[] {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) {
+    const list = groups.get(row.week_start) ?? [];
+    list.push(row);
+    groups.set(row.week_start, list);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([week_start, recommendations]) => ({ week_start, recommendations }));
+}

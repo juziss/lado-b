@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { estante, withUsers } from '../clients/estante.js';
 import { pool } from '../db.js';
-import { normalizeWeek, weekStart } from '../services/week.js';
+import { groupByWeek, normalizeWeek, shiftWeek, weekStart } from '../services/week.js';
 import { followingIds } from './follows.js';
 
 export const recommendationsRouter = Router();
@@ -32,6 +32,10 @@ const weekQuery = z.object({
 });
 
 const userIdParam = z.object({ userId: z.coerce.number().int().positive() });
+
+const historyQuery = z.object({
+  weeks: z.coerce.number().int().min(1).max(52).default(8),
+});
 
 /**
  * Define a recomendação da semana atual. Só existe uma por usuário por semana:
@@ -97,6 +101,27 @@ recommendationsRouter.get('/friends', async (req, res) => {
     [weekKey, ids],
   );
   res.json({ week_start: weekKey, data: await withUsers(rows) });
+});
+
+/**
+ * Semanas anteriores: as minhas recomendações e as de quem eu sigo hoje,
+ * agrupadas por semana (da mais recente para a mais antiga). Não inclui a semana
+ * atual, que já aparece em /me/current e /friends. ?weeks=N (1 a 52, padrão 8).
+ */
+recommendationsRouter.get('/history', async (req, res) => {
+  const { weeks } = historyQuery.parse(req.query);
+  const current = weekStart();
+  const from = shiftWeek(current, weeks);
+  const ids = [req.user.id, ...(await followingIds(req.user.id))];
+
+  const { rows } = await pool.query<Recommendation>(
+    `SELECT ${COLUMNS} FROM weekly_recommendations
+     WHERE user_id = ANY($1::bigint[]) AND week_start >= $2 AND week_start < $3
+     ORDER BY week_start DESC, (user_id = $4) DESC, updated_at DESC`,
+    [ids, from, current, req.user.id],
+  );
+
+  res.json({ current_week: current, from_week: from, data: groupByWeek(await withUsers(rows)) });
 });
 
 /** Histórico de recomendações de um usuário (inclusive eu). */
