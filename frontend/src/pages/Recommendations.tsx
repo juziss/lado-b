@@ -62,6 +62,23 @@ export default function Recommendations() {
 
   const current = mine.data?.data
 
+  /** Retira a minha recomendação desta semana (DELETE /recommendations/me/current). */
+  async function remove() {
+    if (!window.confirm('Retirar sua recomendação desta semana?')) return
+    setError(null)
+    setMessage(null)
+    setSaving(true)
+    try {
+      await socialApi.removeMyCurrentRecommendation()
+      setMessage('Recomendação retirada.')
+      mine.reload()
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
   async function save() {
     if (!selected) return
     setError(null)
@@ -149,6 +166,11 @@ export default function Recommendations() {
             <button className="btn btn-accent" onClick={save} disabled={!selected || saving}>
               {current ? 'Trocar' : 'Recomendar'}
             </button>
+            {current && (
+              <button type="button" className="btn btn-ghost" onClick={remove} disabled={saving}>
+                Retirar
+              </button>
+            )}
             <SuccessMessage message={message} />
           </div>
           <ErrorMessage message={error} />

@@ -143,10 +143,16 @@ test.describe.serial('Estante e opiniões', () => {
     await selected.getByRole('button', { name: 'Favoritar' }).click()
     await expect(selected.getByRole('button', { name: 'Remover dos favoritos' })).toBeVisible()
 
+    // corrigir o gênero (PATCH /discs/{id} com genre)
+    await selected.getByLabel('Gênero').fill('French House')
+    await selected.getByRole('button', { name: 'Salvar' }).click()
+    await expect(page.getByText('Gênero salvo.')).toBeVisible()
+
     // persistiu
     await page.reload()
     await shelf.getByRole('button', { name: /^Discovery —/ }).click()
     await expect(selected.getByRole('group', { name: 'Nota 5 de 5' })).toBeVisible()
+    await expect(selected.getByLabel('Gênero')).toHaveValue('French House')
     await print(page, '07-estante')
 
     const favorites = page.getByRole('button', { name: 'Só favoritos' })

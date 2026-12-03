@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { DEMO, login, print } from './helpers'
+import { acceptDialogs, DEMO, login, print } from './helpers'
 
 /** Fluxos sociais com a usuária de exemplo Ana (segue Bruno e Carla pelo seed). */
 test.describe.serial('Social (Ana)', () => {
@@ -69,6 +69,19 @@ test.describe.serial('Social (Ana)', () => {
     await expect(history.getByRole('heading', { name: /^Semana de \d{2}\/\d{2}$/ }).first()).toBeVisible()
     await expect(history.getByText('Sua recomendação').first()).toBeVisible()
     await print(page, '09-recomendacoes')
+  })
+
+  test('retirar e refazer a recomendação da semana', async () => {
+    acceptDialogs(page)
+    await page.goto('/recomendacoes')
+    const mine = page.getByRole('region', { name: /minha recomendação/i })
+    await mine.getByRole('button', { name: 'Retirar' }).click()
+    await expect(mine.getByText('Recomendação retirada.')).toBeVisible()
+    await expect(mine.getByText('Nada recomendado ainda esta semana.')).toBeVisible()
+
+    await page.getByRole('combobox').selectOption({ label: 'Transa — Caetano Veloso' })
+    await mine.getByRole('button', { name: 'Recomendar' }).click()
+    await expect(mine.getByRole('link', { name: 'Transa' })).toBeVisible()
   })
 
   test('compatibilidade com o Bruno', async () => {
