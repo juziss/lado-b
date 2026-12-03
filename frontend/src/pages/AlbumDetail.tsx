@@ -2,13 +2,13 @@ import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
 import { PreviewButton } from '../components/PreviewButton'
 import { OpinionCard } from '../components/social/OpinionCard'
-import { Cover, Empty, ErrorMessage, ErrorState, formatDuration, Loading, Rating, SuccessMessage } from '../components/ui'
-import { Tonearm } from '../components/vinyl/Tonearm'
-import { Vinyl } from '../components/vinyl/Vinyl'
+import { Empty, ErrorMessage, ErrorState, formatDuration, Loading, Rating, SuccessMessage } from '../components/ui'
+import { Turntable } from '../components/vinyl/Turntable'
 import { errorMessage } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useDominantColor } from '../lib/color'
 import { usePlayer, type PlayerTrack } from '../lib/player'
+import { useToast } from '../lib/toast'
 import type { DeezerAlbum, Track } from '../lib/types'
 import { useApi } from '../lib/useApi'
 import { estanteApi } from '../services/estante'
@@ -24,8 +24,11 @@ export default function AlbumDetail() {
   const id = Number(useParams().id)
   const { user } = useAuth()
   const player = usePlayer()
-  const [message, setMessage] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const toast = useToast()
+  // retorno do formulário de opinião: aparece ao lado do botão Publicar
+  const [opinionMessage, setOpinionMessage] = useState<string | null>(null)
+  const [opinionError, setOpinionError] = useState<string | null>(null)
+  const [publishing, setPublishing] = useState(false)
   const [text, setText] = useState('')
 
   const album = useApi(() => estanteApi.album(id), [id])
@@ -33,21 +36,23 @@ export default function AlbumDetail() {
   const opinions = useApi(() => estanteApi.opinions({ deezer_album_id: id }), [id])
   const color = useDominantColor(album.data?.cover_big)
 
+  /** Ações rápidas do cabeçalho (estante, nota, favorito, recomendar): retorno num toast. */
   async function run(action: () => Promise<unknown>, success: string) {
-    setError(null)
-    setMessage(null)
     try {
       await action()
-      setMessage(success)
+      toast.success(success)
     } catch (err) {
-      setError(errorMessage(err))
+      toast.error(errorMessage(err))
     }
   }
 
   const addToShelf = () =>
     run(async () => myDisc.setData(await estanteApi.addDisc({ deezer_album_id: id })), 'Adicionado à estante.')
   const rate = (rating: number | null) =>
-    run(async () => myDisc.setData(await estanteApi.updateDisc(myDisc.data!.id, { rating })), 'Nota salva.')
+    run(
+      async () => myDisc.setData(await estanteApi.updateDisc(myDisc.data!.id, { rating })),
+      rating ? 'Nota salva.' : 'Nota removida.',
+    )
   const toggleFavorite = () =>
     run(
       async () => myDisc.setData(await estanteApi.updateDisc(myDisc.data!.id, { favorite: !myDisc.data!.favorite })),
@@ -58,11 +63,19 @@ export default function AlbumDetail() {
 
   async function sendOpinion(e: FormEvent) {
     e.preventDefault()
-    await run(async () => {
+    setOpinionError(null)
+    setOpinionMessage(null)
+    setPublishing(true)
+    try {
       await estanteApi.addOpinion({ disc_id: myDisc.data!.id, text })
       setText('')
+      setOpinionMessage('Opinião publicada.')
       opinions.reload()
-    }, 'Opinião publicada.')
+    } catch (err) {
+      setOpinionError(errorMessage(err))
+    } finally {
+      setPublishing(false)
+    }
   }
 
   if (album.loading) return <Loading />
@@ -76,16 +89,10 @@ export default function AlbumDetail() {
     <>
       {/* faixa colorida com a cor dominante da capa (texto creme com contraste 4,5:1) */}
       <section
-        className="-mx-4 mb-10 grid items-center gap-10 border-y-2 border-cafe-900 px-6 py-10 text-creme-50 md:mx-0 md:rounded-lg md:border-2 md:px-10 lg:grid-cols-[minmax(0,420px)_1fr]"
+        className="-mx-4 -mt-8 mb-10 grid items-center gap-8 overflow-hidden border-y-2 border-cafe-900 px-4 py-8 text-creme-50 sm:px-6 md:mx-0 md:mt-0 md:rounded-lg md:border-2 md:px-10 md:py-10 lg:grid-cols-[minmax(0,460px)_1fr] lg:gap-10"
         style={{ backgroundColor: color }}
       >
-        <div className="relative mx-auto w-full max-w-[420px] pr-[22%]">
-          <div className="absolute inset-y-[5%] right-0 w-[78%]">
-            <Vinyl size={400} cover={a.cover_big} spinning={playingHere} interactiveSheen className="w-full!" />
-          </div>
-          <Cover src={a.cover_big} alt={`Capa de ${a.title}`} className="relative" />
-          <Tonearm down={playingHere} size={190} className="absolute -top-6 -right-6" />
-        </div>
+        <Turntable cover={a.cover_big} title={a.title} playing={playingHere} className="mx-auto max-w-[460px]" />
 
         <div className="min-w-0">
           <p className="t-label text-creme-200">
@@ -118,15 +125,10 @@ export default function AlbumDetail() {
               Recomendar nesta semana
             </button>
           </div>
-
-          <div className="mt-4 [&_[role=status]]:text-creme-50 [&_[role=alert]]:bg-creme-50">
-            <SuccessMessage message={message} />
-            <ErrorMessage message={error} />
-          </div>
         </div>
       </section>
 
-      <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <section aria-labelledby="faixas">
           <h2 id="faixas" className="t-display mb-4 text-h2">
             Faixas
@@ -159,12 +161,21 @@ export default function AlbumDetail() {
                 className="input h-auto min-h-28 py-3"
                 placeholder="O que você achou desse disco?"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value)
+                  setOpinionMessage(null)
+                }}
                 required
                 minLength={2}
                 maxLength={2000}
               />
-              <button className="btn btn-primary self-end">Publicar</button>
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                <SuccessMessage message={opinionMessage} />
+                <button className="btn btn-primary" disabled={publishing}>
+                  Publicar
+                </button>
+              </div>
+              <ErrorMessage message={opinionError} />
             </form>
           ) : (
             <p className="field-hint mb-6">Adicione o disco à estante para escrever uma opinião.</p>

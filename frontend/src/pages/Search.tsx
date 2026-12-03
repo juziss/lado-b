@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { AlbumCard } from '../components/AlbumCard'
-import { Empty, ErrorMessage, ErrorState, PageHeader, SkeletonGrid } from '../components/ui'
+import { Empty, ErrorState, PageHeader, SkeletonGrid } from '../components/ui'
 import { errorMessage } from '../lib/api'
+import { useToast } from '../lib/toast'
 import { useApi } from '../lib/useApi'
 import { estanteApi } from '../services/estante'
 
@@ -13,7 +14,7 @@ export default function Search() {
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const [input, setInput] = useState(q)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const toast = useToast()
   const [adding, setAdding] = useState<number | null>(null)
 
   const results = useApi(() => (q ? estanteApi.searchAlbums(q) : Promise.resolve(null)), [q])
@@ -32,14 +33,14 @@ export default function Search() {
     search(input)
   }
 
-  async function add(id: number) {
-    setActionError(null)
+  async function add(id: number, title: string) {
     setAdding(id)
     try {
       await estanteApi.addDisc({ deezer_album_id: id })
       setAdded((s) => new Set(s).add(id))
+      toast.success(`"${title}" foi para a estante.`)
     } catch (err) {
-      setActionError(errorMessage(err))
+      toast.error(errorMessage(err))
     } finally {
       setAdding(null)
     }
@@ -74,9 +75,6 @@ export default function Search() {
         ))}
       </div>
 
-      <div className="mb-6">
-        <ErrorMessage message={actionError} />
-      </div>
 
       {!q && <Empty>Digite um álbum ou artista para começar a garimpar.</Empty>}
       {q && results.loading && <SkeletonGrid />}
@@ -92,7 +90,7 @@ export default function Search() {
                 {inShelf(album.id) ? (
                   <span className="t-label flex min-h-9 items-center text-oliva-700">✓ Na estante</span>
                 ) : (
-                  <button className="btn btn-sm btn-ghost self-start" onClick={() => add(album.id)} disabled={adding === album.id}>
+                  <button className="btn btn-sm btn-ghost self-start" onClick={() => add(album.id, album.title)} disabled={adding === album.id}>
                     + Adicionar
                   </button>
                 )}

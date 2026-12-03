@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ShelfSpine } from '../components/album/ShelfSpine'
-import { Chip, Cover, Empty, ErrorMessage, ErrorState, Loading, PageHeader, Rating } from '../components/ui'
+import { Chip, Cover, Empty, ErrorState, Loading, PageHeader, Rating } from '../components/ui'
 import { errorMessage } from '../lib/api'
 import type { Disc } from '../lib/types'
+import { useToast } from '../lib/toast'
 import { useApi } from '../lib/useApi'
 import { estanteApi } from '../services/estante'
 
@@ -23,7 +24,7 @@ export default function Shelf() {
   const [sort, setSort] = useState('recent')
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [selectedId, setSelectedId] = useState<number | null>(null)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const toast = useToast()
   const [busy, setBusy] = useState(false)
 
   const discs = useApi(
@@ -39,13 +40,14 @@ export default function Shelf() {
   }, [list, selectedId])
 
   async function update(disc: Disc, changes: { rating?: number | null; favorite?: boolean }) {
-    setActionError(null)
     setBusy(true)
     try {
       const updated = await estanteApi.updateDisc(disc.id, changes)
       discs.setData({ ...discs.data!, data: list.map((d) => (d.id === disc.id ? { ...d, ...updated } : d)) })
+      if ('favorite' in changes) toast.success(changes.favorite ? 'Favoritado.' : 'Removido dos favoritos.')
+      else toast.success(changes.rating ? 'Nota salva.' : 'Nota removida.')
     } catch (err) {
-      setActionError(errorMessage(err))
+      toast.error(errorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -53,12 +55,12 @@ export default function Shelf() {
 
   async function remove(disc: Disc) {
     if (!window.confirm(`Tirar "${disc.title}" da estante?`)) return
-    setActionError(null)
     try {
       await estanteApi.removeDisc(disc.id)
       discs.reload()
+      toast.success(`"${disc.title}" saiu da estante.`)
     } catch (err) {
-      setActionError(errorMessage(err))
+      toast.error(errorMessage(err))
     }
   }
 
@@ -84,10 +86,6 @@ export default function Shelf() {
         ))}
       </div>
 
-      <div className="mb-6">
-        <ErrorMessage message={actionError} />
-      </div>
-
       {discs.loading && !discs.data && <Loading />}
       {discs.error && <ErrorState message={discs.error} onRetry={discs.reload} />}
 
@@ -104,7 +102,7 @@ export default function Shelf() {
       )}
 
       {list.length > 0 && (
-        <div className="grid gap-10 lg:grid-cols-[1fr_300px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div
             role="list"
             aria-label="Discos na estante"
