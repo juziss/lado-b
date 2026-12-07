@@ -7,6 +7,7 @@ export interface EstanteUser {
   id: number;
   name: string;
   email?: string;
+  avatar_url?: string | null;
 }
 
 export interface Taste {

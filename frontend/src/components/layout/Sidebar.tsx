@@ -17,6 +17,8 @@ const NAV = [
   { to: '/recomendacoes', label: 'Recomendações', bg: 'bg-oliva-700', fg: 'text-creme-50', icon: <Icon><path d="M5 3h11l3 3v15H5z" /><path d="M9 10h6M9 14h6M9 18h3" /></Icon> },
   { to: '/compatibilidade', label: 'Compatibilidade', bg: 'bg-rosa-300', fg: 'text-cafe-900', icon: <Icon><circle cx="9" cy="12" r="6" /><circle cx="15" cy="12" r="6" /></Icon> },
   { to: '/perfil', label: 'Perfil', bg: 'bg-cafe-500', fg: 'text-creme-50', icon: <Icon><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" /></Icon> },
+  { to: '/apoiar', label: 'Apoiar', bg: 'bg-laranja-700', fg: 'text-creme-50', icon: <Icon><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></Icon> },
+  { to: '/integracoes', label: 'Integrações', bg: 'bg-mostarda-500', fg: 'text-cafe-900', icon: <Icon><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="12" cy="18" r="2.5" /><path d="M8 7.5l3 8M16 7.5l-3 8M8.5 6h7" /></Icon> },
 ]
 
 interface SidebarProps {

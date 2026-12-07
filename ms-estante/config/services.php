@@ -40,6 +40,14 @@ return [
         'cache_seconds' => (int) env('DEEZER_CACHE_SECONDS', 600),
     ],
 
+    // Supabase Storage: fotos de perfil (avatares). A chave secreta fica só no servidor.
+    'supabase' => [
+        // Aceita também a URL copiada da tela "Data API" (que termina em /rest/v1/).
+        'url' => ($url = env('SUPABASE_URL')) ? preg_replace('#/rest/v1/?$#', '', rtrim($url, '/')) : null,
+        'service_key' => env('SUPABASE_SERVICE_KEY'),
+        'bucket' => env('SUPABASE_AVATAR_BUCKET', 'avatars'),
+    ],
+
     // Segredo compartilhado com o ms-social para as rotas /api/internal/*
     'internal' => [
         'token' => env('INTERNAL_API_TOKEN'),

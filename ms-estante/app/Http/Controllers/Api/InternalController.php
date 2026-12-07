@@ -36,7 +36,7 @@ class InternalController extends Controller
         $ids = $this->parseIds($request->input('ids'));
 
         return response()->json([
-            'data' => User::whereKey($ids)->get(['id', 'name']),
+            'data' => User::whereKey($ids)->get(['id', 'name', 'avatar_url']),
         ]);
     }
 

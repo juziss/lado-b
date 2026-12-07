@@ -20,6 +20,7 @@ services:
     depends_on:
       ms-estante: { condition: service_healthy }
       ms-social: { condition: service_healthy }
+      ms-pagamentos: { condition: service_healthy }
       frontend: { condition: service_started }
     healthcheck:
       <<: *healthcheck-defaults
@@ -58,6 +59,10 @@ services:
       DEEZER_CACHE_SECONDS: ${DEEZER_CACHE_SECONDS:-600}
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-dev-internal-token}
       SEED_DEMO: ${SEED_DEMO:-true}
+      # Supabase Storage (fotos de perfil). Vazio = upload de foto responde 503.
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY:-}
+      SUPABASE_AVATAR_BUCKET: ${SUPABASE_AVATAR_BUCKET:-avatars}
     ports:
       - "${ESTANTE_PORT:-8000}:8000"
     depends_on:
@@ -84,12 +89,13 @@ services:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
     restart: unless-stopped
 
-  # ---------------- ms-social (Node) + PostgreSQL ----------------
+  # ---------------- ms-social (Node) + PostgreSQL (local ou Supabase) ----------------
   ms-social:
     build: ./ms-social
     environment:
       PORT: 3000
-      DATABASE_URL: postgres://${POSTGRES_USER:-ladob}:${POSTGRES_PASSWORD:-ladob_dev}@postgres:5432/${POSTGRES_DB:-ladob_social}
+      # SUPABASE_DATABASE_URL preenchido = banco no Supabase; vazio = Postgres local do compose.
+      DATABASE_URL: ${SUPABASE_DATABASE_URL:-postgres://${POSTGRES_USER:-ladob}:${POSTGRES_PASSWORD:-ladob_dev}@postgres:5432/${POSTGRES_DB:-ladob_social}}
       ESTANTE_URL: http://ms-estante:8000
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-dev-internal-token}
       WEEK_TIMEZONE: ${WEEK_TIMEZONE:-America/Sao_Paulo}
@@ -102,6 +108,29 @@ services:
     healthcheck:
       <<: *healthcheck-defaults
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+    restart: unless-stopped
+
+  # ---------------- ms-pagamentos (Node) + Asaas sandbox ----------------
+  ms-pagamentos:
+    build: ./ms-pagamentos
+    environment:
+      PORT: 3001
+      # Mesmo servidor Postgres do ms-social (local ou Supabase), tabelas no schema "pagamentos".
+      DATABASE_URL: ${SUPABASE_DATABASE_URL:-postgres://${POSTGRES_USER:-ladob}:${POSTGRES_PASSWORD:-ladob_dev}@postgres:5432/${POSTGRES_DB:-ladob_social}}
+      ESTANTE_URL: http://ms-estante:8000
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-dev-internal-token}
+      ASAAS_API_URL: ${ASAAS_API_URL:-https://api-sandbox.asaas.com/v3}
+      ASAAS_API_KEY: ${ASAAS_API_KEY:-}
+      ASAAS_WEBHOOK_TOKEN: ${ASAAS_WEBHOOK_TOKEN:-}
+      TIMEZONE: ${WEEK_TIMEZONE:-America/Sao_Paulo}
+    ports:
+      - "${PAGAMENTOS_PORT:-3001}:3001"
+    depends_on:
+      postgres: { condition: service_healthy }
+      ms-estante: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/health"]
     restart: unless-stopped
 
   postgres:

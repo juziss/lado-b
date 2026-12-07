@@ -2,6 +2,8 @@ import { createBrowserRouter } from 'react-router'
 import { Layout } from './components/Layout'
 import { GuestOnly, RequireAuth } from './components/RequireAuth'
 import AlbumDetail from './pages/AlbumDetail'
+import Apoiar from './pages/Apoiar'
+import Integracoes from './pages/Integracoes'
 import Compatibility from './pages/Compatibility'
 import Friends from './pages/Friends'
 import Landing from './pages/Landing'
@@ -37,6 +39,8 @@ export const router = createBrowserRouter([
           { path: '/compatibilidade', element: <Compatibility /> },
           { path: '/perfil', element: <Profile /> },
           { path: '/perfil/:userId', element: <Profile /> },
+          { path: '/apoiar', element: <Apoiar /> },
+          { path: '/integracoes', element: <Integracoes /> },
         ],
       },
     ],

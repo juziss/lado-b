@@ -22,6 +22,14 @@ export const estanteApi = {
   logout: () => api.post(`${base}/auth/logout`),
   me: () => api.get<User>(`${base}/auth/me`).then((r) => r.data),
 
+  // Foto de perfil (o ms-estante guarda no Supabase Storage)
+  uploadAvatar: (file: File) => {
+    const form = new FormData()
+    form.append('avatar', file)
+    return api.post<User>(`${base}/me/avatar`, form, { timeout: 30000 }).then((r) => r.data)
+  },
+  removeAvatar: () => api.delete<User>(`${base}/me/avatar`).then((r) => r.data),
+
   // Deezer
   searchAlbums: (q: string, limit = 24) =>
     api

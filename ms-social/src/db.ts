@@ -5,7 +5,13 @@ import { config } from './config.js';
 pg.types.setTypeParser(20, (v) => Number(v));
 pg.types.setTypeParser(1082, (v) => v);
 
-export const pool = new pg.Pool({ connectionString: config.databaseUrl, max: 10 });
+export const pool = new pg.Pool({
+  connectionString: config.databaseUrl,
+  max: config.databasePoolMax,
+  // Supabase: TLS obrigatório. O certificado do pooler não está na cadeia padrão do Node,
+  // então aceitamos sem verificar a CA (suficiente para o trabalho; em produção, use o CA do Supabase).
+  ssl: config.databaseSsl ? { rejectUnauthorized: false } : undefined,
+});
 
 /**
  * Migrations versionadas e simples: cada uma roda uma única vez,
@@ -42,6 +48,18 @@ const migrations: { id: string; sql: string }[] = [
         CONSTRAINT one_recommendation_per_week UNIQUE (user_id, week_start)
       );
       CREATE INDEX weekly_recommendations_week_idx ON weekly_recommendations (week_start);
+    `,
+  },
+  {
+    // No Supabase, toda tabela do schema "public" fica exposta pela API REST automática
+    // (PostgREST) para quem tiver a chave anon. Com RLS ligado e nenhuma policy, essa API
+    // não lê nem escreve nada; o ms-social continua acessando porque é o dono das tabelas.
+    // No Postgres local isso não muda nada.
+    id: '003_row_level_security',
+    sql: `
+      ALTER TABLE follows                ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE weekly_recommendations ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE schema_migrations      ENABLE ROW LEVEL SECURITY;
     `,
   },
 ];

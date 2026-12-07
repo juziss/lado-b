@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { AlbumCard } from '../components/AlbumCard'
-import { Chip, Empty, ErrorMessage, ErrorState, Loading, Rating } from '../components/ui'
+import { Avatar, Chip, Empty, ErrorMessage, ErrorState, Loading, Rating } from '../components/ui'
 import { Vinyl } from '../components/vinyl/Vinyl'
 import { errorMessage } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -11,7 +11,7 @@ import { socialApi } from '../services/social'
 
 /** Perfil: /perfil (eu) ou /perfil/:userId (outra pessoa). */
 export default function Profile() {
-  const { user: me } = useAuth()
+  const { user: me, refresh } = useAuth()
   const paramId = Number(useParams().userId) || null
   const userId = paramId ?? me!.id
   const isMe = userId === me?.id
@@ -23,6 +23,39 @@ export default function Profile() {
 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  /** Envia a foto para o ms-estante, que guarda no Supabase Storage. */
+  async function changeAvatar(file: File | undefined) {
+    if (!file) return
+    setUploading(true)
+    setError(null)
+    try {
+      const updated = await estanteApi.uploadAvatar(file)
+      profile.setData({ ...profile.data!, ...updated })
+      await refresh()
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setUploading(false)
+      if (fileInput.current) fileInput.current.value = ''
+    }
+  }
+
+  async function removeAvatar() {
+    setUploading(true)
+    setError(null)
+    try {
+      const updated = await estanteApi.removeAvatar()
+      profile.setData({ ...profile.data!, ...updated })
+      await refresh()
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setUploading(false)
+    }
+  }
 
   async function toggleFollow() {
     if (!status.data) return
@@ -59,7 +92,31 @@ export default function Profile() {
         </div>
         <div className="min-w-0">
           <p className="t-label text-accent">{isMe ? 'Seu perfil' : 'Perfil'}</p>
-          <h1 className="t-display mt-1 text-display-lg">{p.name}</h1>
+          <div className="mt-1 flex items-center gap-4">
+            <Avatar src={p.avatar_url} name={p.name} size={64} />
+            <h1 className="t-display min-w-0 text-display-lg">{p.name}</h1>
+          </div>
+          {isMe && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                id="avatar-input"
+                onChange={(e) => void changeAvatar(e.target.files?.[0])}
+              />
+              <label htmlFor="avatar-input" className={`btn btn-sm btn-ghost ${uploading ? 'pointer-events-none opacity-50' : ''}`}>
+                {uploading ? 'Enviando…' : p.avatar_url ? 'Trocar foto' : 'Adicionar foto'}
+              </label>
+              {p.avatar_url && (
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => void removeAvatar()} disabled={uploading}>
+                  Remover foto
+                </button>
+              )}
+              <span className="field-hint">JPG, PNG ou WebP até 2 MB</span>
+            </div>
+          )}
           {isMe && me?.email && <p className="mt-1 text-ink-soft">{me.email}</p>}
           {status.data?.follows_me && <p className="t-label mt-2 text-oliva-700">segue você</p>}
 

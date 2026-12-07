@@ -16,6 +16,7 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->when($isMe, $this->email),
+            'avatar_url' => $this->avatar_url,
             'discs_count' => $this->whenCounted('discs'),
             'opinions_count' => $this->whenCounted('opinions'),
             'created_at' => $this->created_at?->toIso8601String(),

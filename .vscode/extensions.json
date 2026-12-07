@@ -1,0 +1,13 @@
+{
+  // Extensões recomendadas para o Lado B (o VS Code sugere instalar ao abrir a pasta)
+  "recommendations": [
+    "dotenv.dotenv-vscode",
+    "mikestead.dotenv",
+    "ms-azuretools.vscode-containers",
+    "bmewburn.vscode-intelephense-client",
+    "bradlc.vscode-tailwindcss",
+    "esbenp.prettier-vscode",
+    "editorconfig.editorconfig",
+    "bierner.markdown-mermaid"
+  ]
+}

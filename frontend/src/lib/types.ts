@@ -4,6 +4,8 @@ export interface User {
   id: number
   name: string
   email?: string
+  /** Foto de perfil no Supabase Storage */
+  avatar_url?: string | null
   discs_count?: number
   opinions_count?: number
   created_at?: string
@@ -115,6 +117,36 @@ export interface JaccardResult {
   common_count: number
   union_count: number
   index: number
+}
+
+// ---------- Pagamentos (ms-pagamentos + Asaas) ----------
+export type FormaPagamento = 'PIX' | 'CREDIT_CARD'
+
+export type SituacaoDoacao = 'pendente' | 'paga' | 'vencida' | 'estornada' | 'cancelada' | 'em_analise'
+
+export interface Doacao {
+  id: number
+  valor: number
+  mensagem: string | null
+  /** status cru do Asaas: PENDING, RECEIVED, RECEIVED_IN_CASH... */
+  status: string
+  situacao: SituacaoDoacao
+  forma_pagamento: FormaPagamento
+  asaas_payment_id: string
+  invoice_url: string | null
+  pago_em: string | null
+  created_at: string
+  pix: { payload: string; qrcode_base64: string | null; expira_em: string | null } | null
+  sandbox: boolean
+  aviso?: string | null
+}
+
+export interface Apoiador {
+  user_id: number
+  total: number
+  doacoes: number
+  ultima_mensagem: string | null
+  user: User | null
 }
 
 export interface Compatibility {

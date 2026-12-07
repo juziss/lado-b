@@ -12,7 +12,8 @@ atrás de um API Gateway.
 | Serviço      | Stack                                    | Responsável |
 |--------------|------------------------------------------|-------------|
 | `ms-estante` | Laravel 13 (PHP 8.5) + MySQL 8.4 + Sanctum | **Julia**   |
-| `ms-social`  | Node 24 + TypeScript + Express 5 + PostgreSQL 17 | **Luiz** |
+| `ms-social`  | Node 24 + TypeScript + Express 5 + PostgreSQL 17 (local ou **Supabase**) | **Luiz** |
+| `ms-pagamentos` | Node 24 + TypeScript + Express 5 + PostgreSQL + **Asaas** (sandbox) | **Luiz** |
 | `gateway`    | Nginx                                    | equipe      |
 | `frontend`   | React 19 + Vite + TS + Tailwind 4 + Framer Motion + React Router | equipe |
 
@@ -23,6 +24,9 @@ atrás de um API Gateway.
 - [`docs/arquitetura.md`](docs/arquitetura.md): diagrama, comunicação entre os serviços, o porquê de
   cada decisão (proxy do Deezer, rotas internas, cache do token) e limitações conhecidas.
 - [`docs/prints/final/`](docs/prints/final/): prints de todas as telas na versão de entrega.
+- [`docs/integracoes.md`](docs/integracoes.md): **integrações com serviços externos** — Supabase
+  (banco Postgres gerenciado + Storage das fotos de perfil) e Asaas (doação via PIX no sandbox):
+  passo a passo para criar as contas, configurar o `.env` e roteiro de demonstração.
 
 ## Arquitetura
 

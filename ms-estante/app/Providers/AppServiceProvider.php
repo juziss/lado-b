@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\DeezerClient;
+use App\Services\SupabaseStorage;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -17,6 +18,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(DeezerClient::class, fn () => new DeezerClient(
             baseUrl: config('services.deezer.url'),
             cacheSeconds: (int) config('services.deezer.cache_seconds'),
+        ));
+
+        $this->app->singleton(SupabaseStorage::class, fn () => new SupabaseStorage(
+            url: config('services.supabase.url'),
+            serviceKey: config('services.supabase.service_key'),
+            bucket: (string) config('services.supabase.bucket'),
         ));
     }
 

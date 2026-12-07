@@ -179,6 +179,29 @@ export function Chip({
   )
 }
 
+/** Foto de perfil redonda (Supabase Storage) ou as iniciais, se não houver foto. */
+export function Avatar({ src, name, size = 48 }: { src?: string | null; name: string; size?: number }) {
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]!.toUpperCase())
+    .join('')
+
+  return (
+    <span
+      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-cafe-800 bg-mostarda-300 font-display font-semibold text-cafe-900"
+      style={{ width: size, height: size, fontSize: size * 0.38 }}
+    >
+      {src ? <img src={src} alt={`Foto de ${name}`} className="h-full w-full object-cover" /> : <span aria-hidden>{initials}</span>}
+    </span>
+  )
+}
+
+export function formatMoney(value: number): string {
+  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+}
+
 export function formatDuration(seconds: number | null | undefined): string {
   if (!seconds) return ''
   const m = Math.floor(seconds / 60)

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\AvatarController;
 use App\Http\Controllers\Api\DeezerController;
 use App\Http\Controllers\Api\DiscController;
 use App\Http\Controllers\Api\InternalController;
@@ -39,6 +40,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Estante e opiniões
     Route::apiResource('discs', DiscController::class);
     Route::apiResource('opinions', OpinionController::class);
+
+    // Foto de perfil (Supabase Storage)
+    Route::post('/me/avatar', [AvatarController::class, 'store'])->middleware('throttle:10,1');
+    Route::delete('/me/avatar', [AvatarController::class, 'destroy']);
 
     // Perfis públicos
     Route::get('/users', [UserController::class, 'index']);

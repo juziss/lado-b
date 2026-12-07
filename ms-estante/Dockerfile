@@ -18,8 +18,10 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 
 COPY . .
 
+# resources/views: a API não tem views, mas o "php artisan optimize" falha se a pasta
+# não existir (e o git não guarda pasta vazia).
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev \
-    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache resources/views \
     && chown -R www-data:www-data storage bootstrap/cache /config/caddy /data/caddy
 
 # Sem root: a porta 8000 não exige privilégio.

@@ -1,5 +1,6 @@
 import express from 'express';
 import { estante } from './clients/estante.js';
+import { config } from './config.js';
 import { pool } from './db.js';
 import { errorHandler, notFound } from './errors.js';
 import { requireAuth } from './middleware/auth.js';
@@ -44,6 +45,7 @@ export function createApp() {
       status: ok ? (estanteOk ? 'ok' : 'degraded') : 'down',
       service: 'ms-social',
       database,
+      database_provider: config.databaseProvider,
       ms_estante: estanteOk ? 'ok' : 'down',
       time: new Date().toISOString(),
     });
